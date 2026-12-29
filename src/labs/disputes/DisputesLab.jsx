@@ -17,7 +17,7 @@ export default function DisputesLab() {
   const older = rows.find((r) => r.key === 'older').value;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Panel title={PAPER.title} note={`${PAPER.authors}. ${PAPER.venue}.`} action={<a className="key key-solid" href={PAPER.doi} target="_blank" rel="noreferrer">Read the paper</a>}>
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           <Figure label="Complaints studied" value="1,417,351" />
@@ -40,7 +40,7 @@ export default function DisputesLab() {
             </div>
           )}
         </div>
-        <div className="well mt-6 space-y-5 p-5">
+        <div className="mt-7 space-y-5">
           {rows.map((r) => (
             <Bar key={r.key} label={r.label} note={r.n && `${r.n.toLocaleString('en-US')} complaints`} width={r.value} mark={base} value={pct(r.value, 1)}
               side={metric === 'recall' ? `${missedPerThousand(r.value)} missed per 1,000` : null} />
@@ -56,7 +56,7 @@ export default function DisputesLab() {
       </Panel>
 
       <Panel title="What the model learned" note="ROC-AUC, starting at 0.5 (guessing)">
-        <div className="well space-y-4 p-5">
+        <div className="space-y-4">
           {ABLATION.map((a) => <Bar key={a.label} label={a.label} width={(a.auc - 0.5) / 0.5} value={a.auc.toFixed(3)} />)}
         </div>
         <p className="mt-5 max-w-[70ch] leading-relaxed text-neutral-200">
@@ -73,8 +73,8 @@ function Bar({ label, note, width, mark, value, side }) {
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 md:grid-cols-[250px_1fr_56px_150px]">
       <span className="text-sm text-neutral-200">{label}{note && <span className="block text-[13px] text-neutral-400">{note}</span>}</span>
-      <span className="relative order-last col-span-2 h-4 bg-white/[0.05] md:order-none md:col-span-1">
-        <span className="absolute inset-y-0 left-0 rounded-r transition-[width] duration-500" style={{ width: pct(width, 2), background: 'var(--s1)' }} />
+      <span className="relative order-last col-span-2 h-1 bg-[var(--hair)] md:order-none md:col-span-1">
+        <span className="absolute inset-y-0 left-0 transition-[width] duration-500" style={{ width: pct(width, 2), background: 'var(--s1)' }} />
         {mark !== undefined && <span aria-hidden="true" className="absolute -inset-y-1.5 border-l-2 border-dashed border-neutral-300" style={{ left: pct(mark, 2) }} />}
       </span>
       <span className="text-right text-sm tabular-nums">{value}</span>

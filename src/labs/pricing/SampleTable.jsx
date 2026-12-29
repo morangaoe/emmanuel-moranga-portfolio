@@ -14,7 +14,7 @@ export default memo(function SampleTable({ results, view, onView, weights, onWei
   return (
     <div id="samples" className="scroll-mt-20">
     <Panel
-      className="mt-6"
+      className="mt-3"
       title="Weighted samples"
       action={<Choices label="Sample view" options={VIEWS} value={view} onChange={onView} />}
     >
@@ -43,7 +43,7 @@ export default memo(function SampleTable({ results, view, onView, weights, onWei
               <td data-label={HEAD[5]}>{pct(r.rate, 1)}</td>
               <td data-label={HEAD[6]}>
                 {r.contribution === null ? 'None' : `${r.contribution > 0 ? '+' : ''}${money(r.contribution)}`}
-                <span aria-hidden="true" className="mt-1 block h-1 bg-white/[0.06]"><span className="ml-auto block h-full" style={{ width: pct(parts[i] / max, 1), background: 'var(--s2)' }} /></span>
+                <span aria-hidden="true" className="mt-1 block h-1 bg-[var(--hair)]"><span className="ml-auto block h-full" style={{ width: pct(parts[i] / max, 1), background: 'var(--s2)' }} /></span>
               </td>
             </tr>
           ))}

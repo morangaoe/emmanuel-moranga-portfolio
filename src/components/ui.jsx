@@ -8,7 +8,7 @@ export const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0
 
 export function Panel({ title, note, action, children, className = '' }) {
   return (
-    <section className={`glass min-w-0 p-5 md:p-6 ${className}`}>
+    <section className={`panel min-w-0 p-5 md:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-prose">
@@ -56,15 +56,12 @@ export function Toggle({ label, hint, checked, onChange }) {
       </span>
       <span
         aria-hidden="true"
-        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors"
-        style={{ background: checked ? 'var(--track-on)' : 'var(--track-off)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,.3)' }}
+        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-md transition-colors"
+        style={{ background: checked ? 'rgb(var(--ink))' : 'rgb(var(--n500))' }}
       >
         <span
-          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full transition-transform"
-          style={{
-            transform: checked ? 'translateX(20px)' : 'none',
-            background: 'radial-gradient(circle at 35% 25%, #fff 0 10%, #5c5c64 36%, #0d0d0f 75%)',
-          }}
+          className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded bg-[var(--surface)] transition-transform"
+          style={{ transform: checked ? 'translateX(20px)' : 'none' }}
         />
       </span>
     </button>
@@ -124,7 +121,7 @@ export function Artifact({ title, note, name, text, children }) {
     <Panel
       title={title}
       note={note}
-      className="mt-6"
+      className="mt-3"
       action={
         <div className="flex gap-2">
           <CopyButton text={text} />
@@ -133,14 +130,14 @@ export function Artifact({ title, note, name, text, children }) {
       }
     >
       {children || (
-        <pre tabIndex={0} aria-label={name} className="well max-h-[380px] overflow-auto p-4 font-mono text-[13px] leading-relaxed text-neutral-300">{text}</pre>
+        <pre tabIndex={0} aria-label={name} className="max-h-[380px] overflow-auto border-t border-[var(--hair)] pt-4 font-mono text-[13px] leading-relaxed text-neutral-300">{text}</pre>
       )}
     </Panel>
   );
 }
 
 export const Th = ({ children, right }) => (
-  <th scope="col" className={`whitespace-nowrap px-3 py-2 font-normal text-neutral-400 ${right ? 'text-right' : 'text-left'}`}>{children}</th>
+  <th scope="col" className={`mono-label whitespace-nowrap px-3 py-2 ${right ? 'text-right' : 'text-left'}`}>{children}</th>
 );
 export const Td = ({ children, right, className = '' }) => (
   <td className={`px-3 py-2.5 ${right ? 'whitespace-nowrap text-right tabular-nums' : ''} ${className}`}>{children}</td>

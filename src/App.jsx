@@ -61,9 +61,8 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-white">
-      <div className="gloss-backdrop" aria-hidden="true" />
       {/* Minimal Fixed Header */}
-      <header className="bar-glass fixed left-0 right-0 top-0 z-40 flex items-center justify-between gap-4 px-5 py-3 md:px-10">
+      <header className="topbar fixed left-0 right-0 top-0 z-40 flex items-center justify-between gap-4 px-5 py-3 md:px-10">
         <a href="#" className="text-sm tracking-[-0.02em] text-white">
           Emmanuel Moranga
         </a>
@@ -104,7 +103,7 @@ export default function App() {
           <img
             src={EARTH_IMAGE_URL}
             alt="Earth at night from space"
-            className="earth-mask mx-auto aspect-[16/10] w-full object-cover opacity-90"
+            className="earth-mask mx-auto aspect-[16/10] w-full object-cover"
           />
         </div>
 
@@ -187,7 +186,7 @@ export default function App() {
             </span>
             <button
               onClick={handleCopyEmail}
-              className="border border-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.15em] text-neutral-400 transition-colors hover:border-white hover:text-white"
+              className="rounded border border-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.15em] text-neutral-400 transition-colors hover:border-white hover:text-white"
             >
               {copied ? 'Copied' : 'Copy'}
             </button>

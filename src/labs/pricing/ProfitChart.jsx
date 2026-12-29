@@ -59,7 +59,7 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
         {disputes && <Key color="var(--s2)" text="Weekly profit after disputes" />}
         {markers.map((m) => <Key key={m.label} dot color={m.color} text={`${m.label} price`} />)}
       </div>
-      <div ref={ref} className="well relative">
+      <div ref={ref} className="relative">
         <svg
           width={width}
           height={H}
@@ -80,7 +80,7 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
         >
           {ticks(bottom, top).map((v) => (
             <g key={v}>
-              <line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" />
+              <line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--hair)" strokeDasharray="3 4" />
               <text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{money(v, 0)}</text>
             </g>
           ))}
@@ -103,7 +103,7 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
         </svg>
         {at && (
           <div
-            className="glass pointer-events-none absolute top-3 z-10 w-48 p-3 text-[13px]"
+            className="pop pointer-events-none absolute top-3 z-10 w-48 p-3 text-[13px]"
             style={{ left: x(at.price) > width / 2 ? x(at.price) - 204 : x(at.price) + 12 }}
           >
             <p className="mb-1 font-medium">{money(at.price)}</p>

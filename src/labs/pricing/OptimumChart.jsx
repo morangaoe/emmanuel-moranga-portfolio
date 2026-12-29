@@ -71,7 +71,7 @@ export default memo(function OptimumChart({ params, result }) {
         {blocked?.length > 0 && <Key block text="Blocked by guardrails after disputes" />}
         {(before.status === 'clamped' || after.status === 'clamped') && <Key hollow text="Best price without guardrails" />}
       </div>
-      <div ref={ref} className="well relative overflow-hidden">
+      <div ref={ref} className="relative overflow-hidden">
         <svg width={width} height={H} className="block touch-pan-y" role="img" tabIndex={0}
           aria-label={`Value by price. Best price before disputes: ${describe(before)}. After disputes: ${describe(after)}. Use left and right arrows to read values.`}
           onPointerMove={move} onPointerLeave={() => setHover(null)} onBlur={() => setHover(null)}
@@ -88,7 +88,7 @@ export default memo(function OptimumChart({ params, result }) {
             <clipPath id={`${id}c`}><rect x={M.l} y={M.t - 6} width={Math.max(0, width - M.l - M.r)} height={H - M.t - M.b + 6} /></clipPath>
           </defs>
           {yAxis.ticks.map((v) => (
-            <g key={v}><line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" /><text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{money(v, yAxis.digits)}</text></g>
+            <g key={v}><line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--hair)" strokeDasharray="3 4" /><text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{money(v, yAxis.digits)}</text></g>
           ))}
           {xAxis.ticks.map((v) => <text key={v} x={x(v)} y={H - 23} textAnchor="middle" fontSize="12" fill="var(--axis)">{money(v, xAxis.digits)}</text>)}
           <text x={width - M.r} y={H - 6} textAnchor="end" fontSize="12" fill="var(--axis)">Price per unit</text>
@@ -116,7 +116,7 @@ export default memo(function OptimumChart({ params, result }) {
           })}
         </svg>
         {at && (
-          <div className="glass pointer-events-none absolute bottom-12 z-10 w-44 p-3 text-[13px]" style={{ left: x(at.price) > width / 2 ? x(at.price) - 188 : x(at.price) + 12 }}>
+          <div className="pop pointer-events-none absolute bottom-12 z-10 w-44 p-3 text-[13px]" style={{ left: x(at.price) > width / 2 ? x(at.price) - 188 : x(at.price) + 12 }}>
             <p className="mb-1 font-medium">{money(at.price)}</p>
             <Row k="Before" v={money(baseline[hover])} />
             {adjusted.length > 0 && <Row k="After" v={money(adjusted[hover])} />}

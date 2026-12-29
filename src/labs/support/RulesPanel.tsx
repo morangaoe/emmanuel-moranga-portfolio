@@ -42,7 +42,7 @@ export default function RulesPanel({ rules, onChange, scenario, before, after, n
   const edited = (Object.keys(DEFAULT_RULES) as (keyof RuleConfig)[]).some((k) => rules[k] !== DEFAULT_RULES[k]);
   return (
     <Panel
-      className="mt-6"
+      className="mt-3"
       title="SOP-117 overrides"
       action={<button type="button" className="key" disabled={!edited} onClick={() => onChange(DEFAULT_RULES)}>Reset rules</button>}
     >
@@ -57,8 +57,8 @@ export default function RulesPanel({ rules, onChange, scenario, before, after, n
               {!started ? 'Send a message to compare' : changes ? `${changes} change${changes > 1 ? 's' : ''} on this thread` : 'No change on this thread'}
             </Status>
           </p>
-          <div className="well text-sm">
-            <div aria-hidden="true" className="hidden grid-cols-[110px_1fr_1fr] gap-4 px-4 pt-3 text-neutral-400 sm:grid">
+          <div className="text-sm">
+            <div aria-hidden="true" className="hidden grid-cols-[110px_1fr_1fr] mono-label gap-4 px-2 pb-2 sm:grid">
               <span /><span>Published SOP</span><span>Your rules</span>
             </div>
             <dl>
@@ -66,7 +66,7 @@ export default function RulesPanel({ rules, onChange, scenario, before, after, n
                 const next = b[i][1];
                 const changed = started && value !== next;
                 return (
-                  <div key={label} className={`grid grid-cols-2 gap-x-4 gap-y-1 border-t border-white/5 px-4 py-2.5 first:border-t-0 sm:grid-cols-[110px_1fr_1fr] ${changed ? 'bg-white/[0.07]' : ''}`}>
+                  <div key={label} className={`grid grid-cols-2 gap-x-4 gap-y-1 border-t border-[var(--hair)] px-2 py-2.5 sm:grid-cols-[110px_1fr_1fr] ${changed ? 'bg-white/[0.07]' : ''}`}>
                     <dt className="col-span-2 text-neutral-400 sm:col-span-1">{label}{changed && <span className="sr-only"> (changed)</span>}</dt>
                     <dd className="min-w-0 break-words"><span className="block text-[13px] text-neutral-400 sm:sr-only">Published</span>{value}</dd>
                     <dd className={`min-w-0 break-words ${changed ? 'font-medium text-white' : ''}`}><span className="block text-[13px] font-normal text-neutral-400 sm:sr-only">Yours</span>{next}</dd>

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 const root = document.documentElement;
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(root.dataset.theme === 'light' ? 'light' : 'dark');
+  const [theme, setTheme] = useState(root.dataset.theme === 'dark' ? 'dark' : 'light');
   const next = theme === 'light' ? 'dark' : 'light';
   const flip = () => {
     root.dataset.theme = next;

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface transitions — Emmanuel Moranga</title>
+<meta name="description" content="Ten small interface transitions, each with a trigger and a replay. Plain HTML, CSS and JavaScript.">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch (e) {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23eee'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono&display=swap">
+<style>
+/* Tokens sit on [data-theme] too, so the wipe fallback can paint a copy of the page in the other theme. */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --ink: #111113; --soft: #5c5c64; --page: #fff; --surface: #fff; --hair: #dcdce1; --fill: #f3f3f5;
+  --slate: #48698f; --terra: #b0522e; --good: #24743d; --bad: #bb2f2e; --shade: rgb(17 17 19 / .22);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #fff; --soft: #a3a3a3; --page: #000; --surface: #0b0b0c; --hair: #29292d; --fill: #1b1b1e;
+  --slate: #7c9cc4; --terra: #d27a56; --good: #5fb277; --bad: #ee7672; --shade: rgb(0 0 0 / .9);
+}
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body, .copy { background: var(--page); color: var(--ink); font: 15px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.mono { font: 11px/16px 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.wrap { max-width: 1152px; margin: auto; padding: 0 20px 80px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+.top a { color: inherit; text-decoration: none; font-size: 14px; padding: 10px 0; }
+.top a:hover { text-decoration: underline; text-underline-offset: 4px; }
+h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 300; line-height: 1.1; letter-spacing: -.035em; margin: 56px 0 12px; }
+.lede { color: var(--soft); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.panel { display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); padding: 24px 28px; }
+.panel h2 { font-size: 18px; font-weight: 500; letter-spacing: -.015em; margin: 12px 0 2px; }
+.panel > p:not(.mono) { color: var(--soft); font-size: 14px; }
+.stage { position: relative; height: 232px; margin: 12px 0; display: grid; place-items: center; container-type: inline-size; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.key { min-height: 40px; padding: 0 16px; font-size: 14px; border: 1px solid var(--hair); border-radius: 4px; background: var(--surface); transition: border-color .15s; }
+.key:hover:not(:disabled) { border-color: var(--soft); }
+.key:disabled { opacity: .4; cursor: not-allowed; }
+.main { background: var(--ink); border-color: var(--ink); color: var(--page); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 01 wipe */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.copy { position: fixed; inset: 0; z-index: 99; overflow: hidden; pointer-events: none; will-change: clip-path; }
+.switch { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); }
+.switch:hover { border-color: var(--soft); }
+.switch svg, .mini svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mini { width: 40px; padding: 0; display: grid; place-items: center; }
+.moon, [data-theme='dark'] .sun { display: block; }
+.sun, [data-theme='dark'] .moon { display: none; }
+.copy[data-theme='light'] .moon { display: block; }
+.copy[data-theme='light'] .sun { display: none; }
+
+/* 02 odometer */
+.odo { display: flex; font-size: clamp(44px, 17cqw, 76px); font-weight: 300; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.col { height: 1.1em; overflow: hidden; }
+.col div { will-change: transform; }
+.col span { display: block; height: 1.1em; }
+
+/* 03 decode */
+.code { font: clamp(15px, 5.4cqw, 24px)/1.4 'Geist Mono', ui-monospace, Menlo, monospace; white-space: pre; }
+.code i { font-style: normal; color: var(--terra); }
+
+/* 04 drag */
+.card { position: relative; width: 176px; padding: 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; z-index: 1; }
+.card::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 6px; box-shadow: 0 22px 36px -10px var(--shade); opacity: var(--lift, 0); }
+.card::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 5px; background: var(--surface); }
+.card.held { cursor: grabbing; z-index: 5; }
+.card b { display: block; font-size: 24px; font-weight: 300; letter-spacing: -.03em; margin-top: 6px; }
+
+/* 05 avatars */
+.fan { position: relative; width: 100%; height: 72px; border: 0; background: none; --gap: 18px; }
+.fan.open { --gap: min(58px, 17cqw); }
+.fan span { position: absolute; left: calc(50% - 22px); top: 14px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--surface); font-size: 13px; color: var(--surface); transform: translateX(calc((var(--i) - 2) * var(--gap))); transition: transform var(--ms) var(--spring); transition-delay: calc(var(--i) * 35ms); }
+
+/* 06 toasts */
+.toasts { position: absolute; right: 0; bottom: 8px; width: min(256px, 100%); height: 100%; list-style: none; padding: 0; }
+.toast { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; font-size: 14px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); transform-origin: 50% 0; transform: translateY(calc(var(--d) * -14px)) scale(calc(1 - var(--d) * .06)); opacity: calc(1 - var(--d) * .22); transition: transform var(--ms) var(--spring), opacity .3s; }
+.toast.in { transform: translateY(120%); opacity: 0; }
+.toast.out { opacity: 0; }
+.toast span { opacity: calc(1 - var(--d)); transition: opacity .2s; }
+.toast span:last-child { color: var(--soft); }
+
+/* 07 swipe */
+.swipe { position: relative; width: 100%; max-width: 400px; height: 68px; overflow: hidden; border-block: 1px solid var(--hair); }
+.acts { position: absolute; inset: 0 0 0 auto; width: 160px; display: grid; grid-template-columns: 1fr 1fr; }
+.acts button { border: 0; font-size: 14px; color: var(--surface); background: var(--slate); }
+.acts button + button { background: var(--bad); }
+.acts button:focus-visible { outline-color: var(--surface); outline-offset: -5px; }
+.row { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding-right: 16px; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
+.row small { display: block; font-size: 13px; color: var(--soft); }
+
+/* 08 check */
+.check { display: grid; justify-items: center; gap: 14px; }
+.check svg { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.check .rail { stroke: var(--hair); }
+
+/* 09 carousel */
+.deck { position: absolute; inset: 0; perspective: 800px; overflow: hidden; overflow: clip; overflow-clip-margin: 8px; }
+.slide { position: absolute; left: calc(50% - min(92px, 31cqw)); top: 26px; width: min(184px, 62cqw); height: 180px; padding: 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .62s cubic-bezier(.22, 1, .36, 1); transform: translate3d(calc(var(--o) * 62%), 0, calc(var(--a) * -150px)) rotateY(calc(var(--o) * -24deg)); opacity: calc(1 - var(--a) * .5); z-index: calc(5 - var(--a)); }
+.slide b { font-size: 32px; font-weight: 300; letter-spacing: -.04em; }
+
+/* 10 delete */
+.list { position: relative; align-self: start; width: 100%; max-width: 400px; list-style: none; padding: 0; }
+.list li { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 52px; margin-bottom: 6px; border-bottom: 1px solid var(--hair); }
+.list button { min-width: 44px; height: 44px; margin-right: -14px; border: 0; background: none; color: var(--soft); font-size: 18px; }
+.list button:hover { color: var(--bad); }
+
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .panel { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/#prototypes">← Emmanuel Moranga</a>
+    <button class="key mini" id="mini" aria-label="Switch theme"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></svg></button>
+  </header>
+  <main>
+    <h1>Interface transitions</h1>
+    <p class="lede" id="lede">Ten interactions, plain CSS and JavaScript</p>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="t1">
+        <p class="mono">01 / Theme</p><h2 id="t1">Dark mode wipe</h2><p>Circular reveal from the button, ease-in-out over 650 ms</p>
+        <div class="stage"><button class="switch" id="wipeBtn" aria-label="Switch theme"><svg class="moon" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></svg></button></div>
+        <div class="keys"><button class="key main" id="wipeGo">Switch theme</button><button class="key" id="wipeRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t2">
+        <p class="mono">02 / Number</p><h2 id="t2">Number odometer</h2><p>Each digit does a full turn, 70 ms apart, with a long ease-out</p>
+        <div class="stage"><div class="odo" id="odo" aria-hidden="true"></div><output class="sr" id="odoText"></output></div>
+        <div class="keys"><button class="key main" id="odoGo">New value</button><button class="key" id="odoRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t3">
+        <p class="mono">03 / Text</p><h2 id="t3">Text decode</h2><p>Random characters settle left to right, one every 45 ms</p>
+        <div class="stage"><div class="code" id="code" aria-hidden="true"></div><output class="sr" id="codeText"></output></div>
+        <div class="keys"><button class="key main" id="codeGo">Decode next</button><button class="key" id="codeRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t4">
+        <p class="mono">04 / Drag</p><h2 id="t4">Drag lift</h2><p>Tilt follows drag speed, then a loose spring carries it home</p>
+        <div class="stage"><div class="card" id="card"><span class="mono">Drag me</span><b>$68.60</b></div></div>
+        <div class="keys"><button class="key main" id="dragGo">Throw it</button><button class="key" id="dragRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t5">
+        <p class="mono">05 / Avatars</p><h2 id="t5">Avatar fan-out</h2><p>Spring with a slight overshoot, 35 ms between faces</p>
+        <div class="stage"><button class="fan" id="fan" aria-label="Show the team" aria-expanded="false"></button></div>
+        <div class="keys"><button class="key main" id="fanGo">Fan out</button><button class="key" id="fanRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t6">
+        <p class="mono">06 / Toasts</p><h2 id="t6">Toast stack</h2><p>New ones spring in, older ones shrink 6% and step back</p>
+        <div class="stage"><ul class="toasts" id="toasts" role="log" aria-label="Notifications"></ul></div>
+        <div class="keys"><button class="key main" id="toastGo">Add toast</button><button class="key" id="toastRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t7">
+        <p class="mono">07 / Swipe</p><h2 id="t7">Swipe actions</h2><p>Follows the finger, then resists at a quarter speed past the edge</p>
+        <div class="stage"><div class="swipe"><div class="acts" id="acts" inert><button>Archive</button><button>Delete</button></div><div class="row" id="row"><span>Order A-20931<small id="rowNote">Swipe left</small></span><span>$48.00</span></div></div></div>
+        <div class="keys"><button class="key main" id="swipeGo" aria-expanded="false" aria-controls="acts">Show actions</button><button class="key" id="swipeRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t8">
+        <p class="mono">08 / Confirm</p><h2 id="t8">Checkmark draw</h2><p>Ring draws in 500 ms, then the tick lands with a small spring</p>
+        <div class="stage"><div class="check"><svg id="tick" width="84" height="84" viewBox="0 0 56 56" aria-hidden="true"><circle class="rail" cx="28" cy="28" r="25"/><circle id="ring" cx="28" cy="28" r="25" pathLength="1" transform="rotate(-90 28 28)"/><path id="mark" d="M17.5 28.8l7.4 7.2 14-15" pathLength="1"/></svg><output id="tickText">Payment sent</output></div></div>
+        <div class="keys"><button class="key main" id="tickGo">Pay $48.00</button><button class="key" id="tickRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t9">
+        <p class="mono">09 / Carousel</p><h2 id="t9">Carousel depth</h2><p>Side slides turn 24° and sit 150 px back, with a soft ease-out</p>
+        <div class="stage"><div class="deck" id="deck"></div><output class="sr" id="deckText"></output></div>
+        <div class="keys"><button class="key" id="deckPrev">Previous</button><button class="key main" id="deckGo">Next</button><button class="key" id="deckRe">Replay</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t10">
+        <p class="mono">10 / List</p><h2 id="t10">Delete collapse</h2><p>The item clips shut while the rest glide up, ease-out over 380 ms</p>
+        <div class="stage"><ul class="list" id="list" tabindex="-1" aria-label="Tasks"></ul></div>
+        <div class="keys"><button class="key main" id="listGo">Remove first</button><button class="key" id="listRe">Replay</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const note = () => { $('lede').textContent = reduce.matches ? 'Reduced motion is on, so changes are instant' : 'Ten interactions, plain CSS and JavaScript'; };
+reduce.addEventListener('change', note);
+note();
+
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const nextFrame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const play = (el, frames, options) => (reduce.matches ? null : el.animate(frames, options));
+const on = (id, fn) => $(id).addEventListener('click', fn);
+/** Run `change` with CSS transitions off, so a replay starts from rest. */
+function snap(els, change) {
+  els.forEach((el) => { el.style.transition = 'none'; });
+  change();
+  els.forEach((el) => { el.getBoundingClientRect(); el.style.transition = ''; });
+}
+
+/** Solve a damped spring once and bake it into a CSS linear() easing. */
+function springEase(stiffness, damping) {
+  const points = [];
+  let x = 0, v = 0, t = 0, calm = 0;
+  while (calm < 6 && t < 2) {
+    for (let k = 0; k < 16; k += 1) { v += (-stiffness * (x - 1) - damping * v) / 1000; x += v / 1000; }
+    t += 0.016;
+    points.push(x.toFixed(4));
+    calm = Math.abs(x - 1) < 0.002 && Math.abs(v) < 0.02 ? calm + 1 : 0;
+  }
+  const easing = `linear(0, ${points.join(', ')}, 1)`;
+  return { duration: Math.round(t * 1000), easing: CSS.supports('transition-timing-function', easing) ? easing : 'cubic-bezier(.34, 1.4, .64, 1)' };
+}
+const spring = springEase(260, 22);
+root.style.setProperty('--spring', spring.easing);
+root.style.setProperty('--ms', `${spring.duration}ms`);
+
+/** A live spring for things the pointer lets go of. It keeps the release speed. */
+function springTo(state, target, draw, { stiffness = 220, damping = 17 } = {}) {
+  cancelAnimationFrame(state.raf);
+  if (reduce.matches) { Object.assign(state, target); Object.keys(target).forEach((k) => { state.v[k] = 0; }); draw(); return; }
+  let last = performance.now();
+  const step = (now) => {
+    const ms = clamp(now - last, 0, 34);
+    last = now;
+    let busy = false;
+    for (const k of Object.keys(target)) {
+      for (let i = 0; i < ms; i += 1) {
+        state.v[k] += (-stiffness * (state[k] - target[k]) - damping * state.v[k]) / 1000;
+        state[k] += state.v[k] / 1000;
+      }
+      const small = state.unit?.[k] ?? 0.1;
+      if (Math.abs(state[k] - target[k]) > small || Math.abs(state.v[k]) > small * 10) busy = true;
+    }
+    if (!busy) Object.assign(state, target);
+    draw();
+    if (busy) state.raf = requestAnimationFrame(step);
+  };
+  state.raf = requestAnimationFrame(step);
+}
+
+/* 01 Dark mode wipe */
+{
+  let busy = false;
+  const themeNow = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+  const other = () => (themeNow() === 'dark' ? 'light' : 'dark');
+  const set = (theme) => { root.dataset.theme = theme; try { localStorage.setItem('theme', theme); } catch { /* blocked storage */ } };
+  async function wipe(from) {
+    if (busy) return;
+    const next = other();
+    if (reduce.matches) return set(next);
+    busy = true;
+    const r = from.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const frames = { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] };
+    const timing = { duration: 650, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'both' };
+    try {
+      if (document.startViewTransition) {
+        const vt = document.startViewTransition(() => set(next));
+        await vt.ready;
+        root.animate(frames, { ...timing, pseudoElement: '::view-transition-new(root)' });
+        await vt.finished;
+      } else {
+        // No View Transitions: reveal a copy of the page already painted in the next theme.
+        const copy = Object.assign(document.createElement('div'), { className: 'copy', inert: true });
+        copy.dataset.theme = next;
+        copy.setAttribute('aria-hidden', 'true');
+        const page = document.querySelector('.wrap').cloneNode(true);
+        page.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        const at = document.querySelector('.wrap').getBoundingClientRect();
+        page.style.cssText = `position:absolute;margin:0;left:${at.left}px;top:${at.top}px;width:${at.width}px`;
+        copy.append(page);
+        document.body.append(copy);
+        await copy.animate(frames, timing).finished;
+        set(next);
+        copy.remove();
+      }
+    } catch {
+      set(next); // the browser skipped the transition, for example in a hidden tab
+    }
+    busy = false;
+  }
+  on('wipeBtn', () => wipe($('wipeBtn')));
+  on('mini', () => wipe($('mini')));
+  on('wipeGo', () => wipe($('wipeGo')));
+  on('wipeRe', async () => { if (busy) return; set(other()); await nextFrame(); wipe($('wipeRe')); });
+}
+
+/* 02 Number odometer */
+{
+  let from = 6670, to = 9248;
+  const text = (n) => String(n).padStart(4, '0');
+  $('odo').innerHTML = `<span>$</span>${[0, 1, 2, 3].map((i) => `${i === 1 ? '<span>,</span>' : ''}<div class="col"><div>${Array.from({ length: 20 }, (_, n) => `<span>${n % 10}</span>`).join('')}</div></div>`).join('')}`;
+  const strips = [...document.querySelectorAll('.col > div')];
+  const rest = (n) => strips.forEach((s, i) => { s.getAnimations().forEach((a) => a.cancel()); s.style.transform = `translateY(${-text(n)[i] * 5}%)`; });
+  function roll(n) {
+    strips.forEach((s, i) => {
+      const cell = s.offsetHeight / 20;
+      const now = new DOMMatrix(getComputedStyle(s).transform).m42; // pick up mid-roll without a jump
+      const start = -((-now) % (cell * 10));
+      const digit = Number(text(n)[i]);
+      s.getAnimations().forEach((a) => a.cancel());
+      s.style.transform = `translateY(${-digit * 5}%)`;
+      play(s, { transform: [`translateY(${start}px)`, `translateY(${-(10 + digit) * cell}px)`] }, { duration: 1100, delay: (3 - i) * 70, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+    });
+    $('odoText').textContent = `$${n.toLocaleString('en-US')}`;
+  }
+  rest(to);
+  $('odoText').textContent = `$${to.toLocaleString('en-US')}`;
+  on('odoGo', () => { from = to; to = 1000 + Math.floor(Math.random() * 9000); roll(to); });
+  on('odoRe', () => { rest(from); roll(to); });
+}
+
+/* 03 Text decode */
+{
+  const lines = ['LEDGER VERIFIED', 'REFUND BLOCKED', 'MARGIN PROTECTED', 'HANDOFF COMPLETE'];
+  const glyphs = 'ABCDEFGHKLMNPRSTUVXYZ0123456789#%&/<>=+';
+  const box = $('code');
+  let at = 0, raf = 0;
+  const pick = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+  function decode() {
+    cancelAnimationFrame(raf);
+    const line = lines[at];
+    $('codeText').textContent = line;
+    if (reduce.matches) { box.textContent = line; return; }
+    const began = performance.now();
+    let changed = 0, noise = [];
+    const step = (now) => {
+      const settled = Math.floor((now - began - 260) / 45);
+      if (settled >= line.length) { box.textContent = line; return; }
+      if (now - changed > 50) { noise = [...line].map((c) => (c === ' ' ? ' ' : pick())); changed = now; }
+      const cut = Math.max(0, settled);
+      const rest = document.createElement('i');
+      rest.textContent = noise.slice(cut).join('');
+      box.replaceChildren(line.slice(0, cut), rest);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  box.textContent = lines[at];
+  $('codeText').textContent = lines[at];
+  on('codeGo', () => { at = (at + 1) % lines.length; decode(); });
+  on('codeRe', decode);
+}
+
+/* 04 Drag lift */
+{
+  const card = $('card');
+  const s = { x: 0, y: 0, scale: 1, tilt: 0, lift: 0, v: { x: 0, y: 0, scale: 0, tilt: 0, lift: 0 }, unit: { scale: 0.001, tilt: 0.02, lift: 0.005 }, raf: 0 };
+  const home = { x: 0, y: 0, scale: 1, tilt: 0, lift: 0 };
+  const draw = () => {
+    card.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) rotate(${s.tilt}deg) scale(${s.scale})`;
+    card.style.setProperty('--lift', clamp(s.lift, 0, 1));
+  };
+  let grab = null, run = 0;
+  const release = () => { card.classList.remove('held'); springTo(s, home, draw); };
+  /** One loop while held: position is exact, scale, tilt and shadow ease toward the hand. */
+  function hold() {
+    if (!grab) return;
+    const now = performance.now(), dt = Math.max(1, now - grab.t);
+    const x = grab.x, y = grab.y;
+    const k = 1 - Math.exp(-dt / 60);
+    s.v.x += ((x - s.x) / dt * 1000 - s.v.x) * k;
+    s.v.y += ((y - s.y) / dt * 1000 - s.v.y) * k;
+    s.x = x; s.y = y; grab.t = now;
+    if (!reduce.matches) {
+      s.tilt += (clamp(s.v.x / 90, -9, 9) - s.tilt) * k;
+      s.scale += (1.05 - s.scale) * k;
+    }
+    s.lift += (1 - s.lift) * k;
+    draw();
+    s.raf = requestAnimationFrame(hold);
+  }
+  const lift = () => {
+    cancelAnimationFrame(s.raf);
+    Object.assign(s.v, { scale: 0, tilt: 0, lift: 0 });
+    card.classList.add('held');
+    grab = { x: s.x, y: s.y, t: performance.now() };
+    s.raf = requestAnimationFrame(hold);
+  };
+  card.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    run += 1;
+    card.setPointerCapture(e.pointerId);
+    lift();
+    grab.dx = e.clientX - s.x; grab.dy = e.clientY - s.y;
+  });
+  card.addEventListener('pointermove', (e) => { if (grab?.dx !== undefined) { grab.x = e.clientX - grab.dx; grab.y = e.clientY - grab.dy; } });
+  const drop = () => { if (grab?.dx !== undefined) { grab = null; cancelAnimationFrame(s.raf); release(); } };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => card.addEventListener(type, drop));
+  async function toss() {
+    if (grab || reduce.matches) return;
+    const mine = (run += 1);
+    lift();
+    const began = performance.now(), sx = s.x, sy = s.y;
+    while (mine === run) {
+      const t = clamp((performance.now() - began) / 520, 0, 1), e = t * t * (3 - 2 * t);
+      grab.x = sx + (90 - sx) * e; grab.y = sy + (-26 - sy) * e;
+      if (t === 1) break;
+      await new Promise(requestAnimationFrame);
+    }
+    if (mine !== run) return;
+    grab = null; cancelAnimationFrame(s.raf); release();
+  }
+  on('dragGo', toss);
+  on('dragRe', () => { run += 1; grab = null; cancelAnimationFrame(s.raf); card.classList.remove('held'); Object.assign(s, home); Object.keys(home).forEach((k) => { s.v[k] = 0; }); draw(); toss(); });
+}
+
+/* 05 Avatar fan-out */
+{
+  const fan = $('fan');
+  let pinned = false;
+  fan.innerHTML = ['AO', 'JK', 'MW', 'RS', 'TN'].map((n, i) => `<span style="--i:${i};z-index:${5 - i};background:var(--${['slate', 'terra', 'ink', 'good', 'soft'][i]})">${n}</span>`).join('');
+  const show = (open) => {
+    fan.classList.toggle('open', open);
+    fan.setAttribute('aria-expanded', open);
+    $('fanGo').textContent = open ? 'Stack' : 'Fan out';
+  };
+  const toggle = () => { pinned = !pinned; show(pinned); };
+  fan.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
+  fan.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned); });
+  fan.addEventListener('click', toggle);
+  on('fanGo', toggle);
+  on('fanRe', () => { snap([...fan.children], () => show(false)); pinned = true; show(true); });
+}
+
+/* 06 Toast stack */
+{
+  const list = $('toasts'), KEEP = 4;
+  const messages = ['Payment sent', 'Refund approved', 'Stock recounted', 'Ticket handed off', 'Price updated'];
+  let n = 0, run = 0;
+  const settle = () => [...list.children].filter((t) => !t.gone).reverse().forEach((t, d) => {
+    t.style.setProperty('--d', d);
+    if (d < KEEP) return;
+    t.gone = true;
+    t.classList.add('out');
+    setTimeout(() => t.remove(), reduce.matches ? 0 : 320);
+  });
+  function add() {
+    const t = document.createElement('li');
+    t.className = 'toast in';
+    t.style.setProperty('--d', 0);
+    t.innerHTML = `<span>${messages[n % messages.length]}</span><span>Now</span>`;
+    n += 1;
+    list.append(t);
+    t.getBoundingClientRect(); // commit the start position before it springs in
+    t.classList.remove('in');
+    settle();
+  }
+  add(); add();
+  on('toastGo', () => { run += 1; add(); });
+  on('toastRe', async () => {
+    const mine = (run += 1);
+    list.replaceChildren(); n = 0;
+    for (let i = 0; i < 4 && mine === run; i += 1) { add(); await wait(reduce.matches ? 0 : 340); }
+  });
+}
+
+/* 07 Swipe actions */
+{
+  const row = $('row'), acts = $('acts'), WIDTH = 160;
+  const s = { x: 0, v: { x: 0 }, raf: 0 };
+  const draw = () => { row.style.transform = `translate3d(${s.x}px, 0, 0)`; };
+  const resist = (x) => (x > 0 ? x * 0.25 : x < -WIDTH ? -WIDTH + (x + WIDTH) * 0.25 : x);
+  let open = false, grab = null;
+  const say = (text) => { $('rowNote').textContent = text; };
+  const go = (next) => {
+    open = next;
+    acts.inert = !open;
+    $('swipeGo').textContent = open ? 'Hide actions' : 'Show actions';
+    $('swipeGo').setAttribute('aria-expanded', open);
+    springTo(s, { x: open ? -WIDTH : 0 }, draw, { stiffness: 320, damping: 27 });
+  };
+  row.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    cancelAnimationFrame(s.raf);
+    row.setPointerCapture(e.pointerId);
+    grab = { from: e.clientX - s.x, last: e.clientX, t: e.timeStamp };
+    s.v.x = 0;
+  });
+  row.addEventListener('pointermove', (e) => {
+    if (!grab) return;
+    const dt = Math.max(1, e.timeStamp - grab.t);
+    s.v.x = s.v.x * 0.6 + ((e.clientX - grab.last) / dt) * 1000 * 0.4;
+    grab.last = e.clientX; grab.t = e.timeStamp;
+    s.x = resist(e.clientX - grab.from);
+    draw();
+  });
+  const end = (e) => {
+    if (!grab) return;
+    if (e.timeStamp - grab.t > 90) s.v.x = 0; // paused before letting go
+    grab = null;
+    go(Math.abs(s.v.x) > 350 ? s.v.x < 0 : s.x < -WIDTH / 2);
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => row.addEventListener(type, end));
+  on('swipeGo', () => go(!open));
+  on('swipeRe', () => { cancelAnimationFrame(s.raf); s.x = 0; s.v.x = 0; draw(); say('Swipe left'); go(true); });
+  [...acts.children].forEach((b, i) => b.addEventListener('click', () => { say(i ? 'Delete chosen' : 'Archive chosen'); $('swipeGo').focus({ preventScroll: true }); go(false); }));
+}
+
+/* 08 Checkmark draw */
+{
+  const ring = $('ring'), mark = $('mark'), tick = $('tick'), text = $('tickText');
+  let run = 0;
+  const dash = [1.02, 0];
+  [ring, mark].forEach((p) => { p.style.strokeDasharray = '1.02'; });
+  async function complete() {
+    const mine = (run += 1);
+    [ring, mark, tick].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    text.textContent = 'Payment sent';
+    if (reduce.matches) return;
+    text.textContent = 'Sending';
+    play(ring, { strokeDashoffset: dash, opacity: [0, 1, 1], offset: [0, 0.02, 1] }, { duration: 500, easing: 'cubic-bezier(.65, 0, .35, 1)' });
+    play(mark, [{ strokeDashoffset: 1.02, opacity: 0 }, { strokeDashoffset: 1, opacity: 1, offset: 0.02 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 320, delay: 460, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
+    play(tick, { transform: ['scale(.92)', 'scale(1)'] }, { ...spring, delay: 460 });
+    await wait(620);
+    if (mine === run) text.textContent = 'Payment sent';
+  }
+  on('tickGo', complete);
+  on('tickRe', complete);
+}
+
+/* 09 Carousel depth */
+{
+  const slides = [['Pricing', '$68.60'], ['Support', '30:00'], ['Ops', '$9,248'], ['Decision', '12.5%'], ['Study', '0.8791']];
+  const deck = $('deck');
+  deck.innerHTML = slides.map(([a, b]) => `<div class="slide"><span class="mono">${a}</span><b>${b}</b></div>`).join('');
+  const els = [...deck.children];
+  let at = 0;
+  const place = () => {
+    els.forEach((el, i) => {
+      const o = ((i - at + 7) % 5) - 2; // shortest way round, from -2 to 2
+      el.style.setProperty('--o', o);
+      el.style.setProperty('--a', Math.abs(o));
+      el.setAttribute('aria-hidden', o !== 0);
+    });
+    $('deckText').textContent = `${slides[at].join(' ')}, ${at + 1} of 5`;
+  };
+  const move = (by) => { at = (at + by + 5) % 5; place(); };
+  place();
+  on('deckGo', () => move(1));
+  on('deckPrev', () => move(-1));
+  on('deckRe', () => { snap(els, () => move(-1)); move(1); });
+}
+
+/* 10 Delete collapse */
+{
+  const names = ['Check the ledger', 'Recount the stock', 'Review the price', 'Call the customer'];
+  const list = $('list');
+  const live = () => [...list.children].filter((li) => !li.gone);
+  const fill = () => {
+    list.replaceChildren(...names.map((name) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${name}</span><button aria-label="Remove: ${name}">×</button>`;
+      li.lastElementChild.addEventListener('click', () => { const next = remove(li); (next?.lastElementChild ?? list).focus({ preventScroll: true }); });
+      return li;
+    }));
+    $('listGo').disabled = false;
+  };
+  /** Take the item out of the layout once, then animate only transform, opacity and clip-path. */
+  function remove(li) {
+    const items = live(), index = items.indexOf(li), others = items.filter((el) => el !== li);
+    const top = list.getBoundingClientRect().top;
+    const was = new Map(items.map((el) => [el, el.getBoundingClientRect().top - top]));
+    items.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    li.gone = true;
+    li.inert = true;
+    li.style.cssText = `position:absolute;left:0;top:${was.get(li)}px`;
+    const base = list.getBoundingClientRect().top;
+    others.forEach((el) => {
+      const shift = was.get(el) - (el.getBoundingClientRect().top - base);
+      if (Math.abs(shift) > 0.5) play(el, { transform: [`translateY(${shift}px)`, 'none'] }, { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    });
+    const leave = play(li, { clipPath: ['inset(0 0 0 0)', 'inset(0 0 100% 0)'], opacity: [1, 0] }, { duration: 260, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
+    if (leave) leave.onfinish = () => li.remove(); else li.remove();
+    $('listGo').disabled = !others.length;
+    return others[Math.min(index, others.length - 1)];
+  }
+  fill();
+  on('listGo', () => { const first = live()[0]; if (first) remove(first); });
+  on('listRe', async () => { fill(); await nextFrame(); const first = live()[0]; if (first) remove(first); });
+}
+}
+</script>
+</body>
+</html>

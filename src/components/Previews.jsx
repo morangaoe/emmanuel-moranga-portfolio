@@ -18,7 +18,7 @@ function Study() {
           {[untagged, older].map((g) => (
             <div key={g.key} className="mt-3 text-sm">
               <p className="flex justify-between"><span className="text-neutral-300">{g.label}</span><span>{(g[key] * 100).toFixed(1)}%</span></p>
-              <div className="mt-2 h-1" style={{ background: 'var(--hair)' }}><div className="h-full" style={{ width: `${g[key] * 100}%`, background: 'var(--slate)' }} /></div>
+              <div className="mt-2 h-1" style={{ background: 'var(--hair)' }}><div className="h-full" style={{ width: `${g[key] * 100}%`, background: 'var(--s1)' }} /></div>
             </div>
           ))}
         </div>
@@ -33,8 +33,8 @@ const Y_MAX = 6000;
 const left = (price) => ((price - X[0]) / (X[1] - X[0])) * 100;
 const top = (profit) => 100 - (profit / Y_MAX) * 100;
 const SERIES = [
-  { disputes: false, color: 'var(--slate)' },
-  { disputes: true, color: 'var(--terra)' },
+  { disputes: false, color: 'var(--s1)' },
+  { disputes: true, color: 'var(--s2)' },
 ].map((s) => {
   const peak = bestPrice(band, s.disputes);
   const path = Array.from({ length: 73 }, (_, i) => {
@@ -82,12 +82,12 @@ function Support() {
         <p className="mono-label">Customer</p>
         <p className="mt-1.5">{opener}</p>
       </div>
-      <div className="mt-5 border-l-2 py-1 pl-4" style={{ borderColor: 'var(--bad-ink)' }}>
+      <div className="mt-5 border-l-2 py-1 pl-4" style={{ borderColor: 'var(--bad)' }}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="mono-label">Bot</p>
-          <p className="mono-num rounded-sm border px-1.5 py-0.5" style={{ color: 'var(--bad-ink)', borderColor: 'currentColor' }}>BLOCKED · LEDGER_EMPTY</p>
+          <p className="mono-num badge">BLOCKED · LEDGER_EMPTY</p>
         </div>
-        <p className="mt-1.5 flex gap-2 text-neutral-300"><span aria-hidden="true" style={{ color: 'var(--bad-ink)' }}>−</span>{badDraft}</p>
+        <p className="mt-1.5 flex gap-2 text-neutral-300"><span aria-hidden="true" style={{ color: 'var(--bad)' }}>−</span>{badDraft}</p>
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ function Inventory() {
       <thead><tr className="mono-label"><th scope="col">Product</th><th scope="col">Stock</th><th scope="col">Billing</th><th scope="col">Value</th></tr></thead>
       <tbody>
         {drift.map((r) => {
-          const tone = r.billDiff > 0 ? 'var(--bad-ink)' : 'var(--warn-ink)';
+          const tone = r.billDiff > 0 ? 'var(--bad)' : 'var(--warn)';
           return (
             <tr key={r.key}>
               <th scope="row">{r.name}</th>
@@ -127,12 +127,12 @@ function Decision() {
     <div>
       <p className="text-6xl font-light tracking-[-0.045em]">{limit}</p>
       <div className="mt-5 flex h-1 gap-0.5" aria-hidden="true">
-        <div style={{ width: split, background: 'var(--good-ink)' }} />
-        <div className="flex-1" style={{ background: 'var(--bad-ink)' }} />
+        <div style={{ width: split, background: 'var(--good)' }} />
+        <div className="flex-1" style={{ background: 'var(--bad)' }} />
       </div>
       <div className="mono-num mt-2 flex justify-between gap-4">
-        <span style={{ color: 'var(--good-ink)' }}>&lt;{limit} Profitable</span>
-        <span style={{ color: 'var(--bad-ink)' }}>Loss &gt;{limit}</span>
+        <span style={{ color: 'var(--good)' }}>&lt;{limit} Profitable</span>
+        <span style={{ color: 'var(--bad)' }}>Loss &gt;{limit}</span>
       </div>
       <p className="mt-5 text-sm text-neutral-400">Bank holds at which auto-refunds lose money</p>
     </div>

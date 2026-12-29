@@ -25,7 +25,7 @@ export default function OptimizerView() {
 
   return (
     <>
-      <Panel className="mb-6">
+      <Panel className="mb-3">
         <div className="flex flex-wrap gap-x-10 gap-y-5">
           <div>
             <p className="mb-2 text-sm text-neutral-400">Preset</p>
@@ -40,9 +40,9 @@ export default function OptimizerView() {
         <Summary result={result} weighted={weighted} />
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="order-last min-w-0 lg:order-none"><Controls params={params} set={set} /></div>
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-3">
           <Panel title="Profit at every price" note="USD per unit offered">
             <OptimumChart params={live} result={result} />
           </Panel>
@@ -110,7 +110,7 @@ function Problem({ result }) {
       : `${GUARDRAILS[lo.key]} needs at least ${money(lo.price)}, but ${GUARDRAILS[hi.key].toLowerCase()} allows at most ${money(hi.price)}. They are ${money(lo.price - hi.price)} apart. Loosen one of them.`;
   }
   return (
-    <div role="status" className="well mt-6 p-4 leading-relaxed">
+    <div role="status" className="flag mt-6 leading-relaxed">
       <Status tone="bad"><strong className="font-medium">{title}</strong></Status>
       <p className="mt-1.5 text-neutral-300">{body}</p>
     </div>

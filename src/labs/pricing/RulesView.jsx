@@ -22,7 +22,7 @@ export default function RulesView() {
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid gap-3 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Panel
           className="self-start"
           title="Signal weights"
@@ -43,10 +43,10 @@ export default function RulesView() {
           </div>
         </Panel>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-3">
           <Panel>
             <label className="block text-sm text-neutral-400" htmlFor="sku">Product</label>
-            <select id="sku" value={skuId} onChange={(e) => setSkuId(e.target.value)} className="well mt-2 h-11 w-full px-3 text-base text-white sm:w-80">
+            <select id="sku" value={skuId} onChange={(e) => setSkuId(e.target.value)} className="field mt-2 h-11 w-full px-3 text-base text-white sm:w-80">
               {SKUS.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
             </select>
             <div className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -86,7 +86,7 @@ export default function RulesView() {
 
       {shadow && (
         <Panel
-          className="mt-6"
+          className="mt-3"
           title="Shadow comparison"
           note="Promote at 5 of 6 wins"
           action={<Status tone={run.promote ? 'good' : 'warn'}>{run.promote ? 'Ready to promote' : `Keep in shadow, ${run.wins} of 6 won`}</Status>}

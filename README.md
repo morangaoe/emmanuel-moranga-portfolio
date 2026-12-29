@@ -19,12 +19,15 @@ The **Decision brief** button swaps each lab for Problem, Constraint, Trade-off 
 to regenerate the model card and SQL file.
 
 ## Theme
-Dark by default, with a light mode switch in the header. Every colour is a variable in `src/index.css`.
+Light by default, with a dark mode switch in the header. Every colour is a variable in `src/index.css`.
 In Tailwind classes, `white` means text colour and `black` means page colour, so both flip with the theme.
 
+## Transitions page
+`public/motion.html` is one self-contained file with ten interface transitions. It is served at `/motion.html`.
+
 ## Features
-- Single centered Earth-at-night hero image blended seamlessly into pure black space.
-- Hairline-divided (`#1A1A1A`) portfolio explorer with `All`, `Pricing`, `Data`, and `Support` filters.
+- Single centered Earth-at-night hero image, framed in light mode and faded into black in dark mode.
+- Hairline-divided portfolio explorer with `All`, `Pricing`, `Data`, and `Support` filters.
 - Zero extra images — pure typography and negative space.
 - Slide-over project detail drawer with keyboard navigation (`Esc`, `←`, `→`).
 - One-click email copy-to-clipboard in the footer.

@@ -22,10 +22,10 @@ export default function InventoryLab() {
 
   return (
     <>
-      <div className="glass flex flex-wrap items-end justify-between gap-6 p-5 md:p-6">
+      <div className="panel flex flex-wrap items-end justify-between gap-6 p-5 md:p-6">
         <div>
           <label htmlFor="wh" className="block text-sm text-neutral-400">Warehouse</label>
-          <select id="wh" value={warehouse} onChange={(e) => setWarehouse(e.target.value)} className="well mt-2 h-11 w-64 px-3 text-base text-white">
+          <select id="wh" value={warehouse} onChange={(e) => setWarehouse(e.target.value)} className="field mt-2 h-11 w-64 px-3 text-base text-white">
             <option value="all">All warehouses</option>
             {WAREHOUSES.map((w) => <option key={w.id} value={w.id}>{w.name}, {w.region}</option>)}
           </select>
@@ -36,12 +36,12 @@ export default function InventoryLab() {
         </div>
       </div>
 
-      <div role="group" aria-label="Filter by action" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="group" aria-label="Filter by action" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(ACTIONS).map(([key, a]) => {
           const rows = scoped.filter((r) => r.actions.includes(key));
           const on = action === key;
           return (
-            <button key={key} type="button" aria-pressed={on} onClick={() => setAction(on ? null : key)} className={`glass flex flex-col justify-start p-5 text-left ${on ? 'outline outline-2 outline-white' : ''}`}>
+            <button key={key} type="button" aria-pressed={on} onClick={() => setAction(on ? null : key)} className="panel flex flex-col justify-start p-5 text-left">
               <span className="flex items-baseline justify-between gap-3"><span className="text-lg font-medium">{a.label}</span><span className="text-3xl font-light">{rows.length}</span></span>
               <span className="mt-auto block pt-3 text-sm text-neutral-200">{money(sum(rows, a.value), 0)} {key === 'reorder' ? 'to close the gap' : key === 'markdown' ? 'tied up' : 'at stake'}</span>
             </button>
@@ -49,7 +49,7 @@ export default function InventoryLab() {
         })}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1.45fr_1fr]">
         <Panel title="Days to spare" note={`After lead time and a ${SAFETY_DAYS}-day buffer`}>
           <SpareChart rows={scoped} open={open} onOpen={setOpen} />
         </Panel>
@@ -59,7 +59,7 @@ export default function InventoryLab() {
       </div>
 
       <Panel
-        className="mt-6"
+        className="mt-3"
         title="Reconciliation"
         action={(action || bucket !== null) && <button type="button" className="key" onClick={() => { setAction(null); setBucket(null); }}>Clear filters</button>}
       >
@@ -100,7 +100,7 @@ const Diff = ({ v }) => <Td right>{v === 0 ? <span className="text-neutral-400">
 function Trail({ r }) {
   const bad = r.events.filter(eventDrifts);
   return (
-    <div className="well mx-1 p-4">
+    <div className="border-l-2 border-white px-3 pt-3">
       <p className="mb-3 leading-relaxed">
         {bad.length
           ? <><strong className="font-medium">{bad.length === 1 ? 'One event explains' : `${bad.length} events explain`} the whole difference.</strong> {bad.map((e) => e.note).join('. ')}.</>
@@ -145,10 +145,10 @@ function SpareChart({ rows, open, onOpen }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-5 text-[13px]"><Status tone="bad">Reorder now</Status><Status>Enough stock</Status></div>
-      <div ref={ref} className="well relative">
+      <div ref={ref} className="relative">
         <svg width={width} height={H} className="block" role="group" aria-label="Days to spare against units sold per day">
           {[-40, 40, 80, 120].map((v) => (
-            <g key={v}><line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" /><text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{v < 0 ? `−${-v}` : v}{v === CAP ? '+' : ''}</text></g>
+            <g key={v}><line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--hair)" strokeDasharray="3 4" /><text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{v < 0 ? `−${-v}` : v}{v === CAP ? '+' : ''}</text></g>
           ))}
           <line x1={M.l} x2={width - M.r} y1={y(0)} y2={y(0)} stroke="var(--ref)" strokeWidth="1.5" strokeDasharray="6 4" />
           <text x={M.l - 8} y={y(0) + 4} textAnchor="end" fontSize="12" fill="var(--label)">0</text>
@@ -164,7 +164,7 @@ function SpareChart({ rows, open, onOpen }) {
           ))}
         </svg>
         {at && (
-          <div className="glass pointer-events-none absolute z-10 w-52 p-3 text-[13px]" style={{ left: x(at.velocity) > width / 2 ? x(at.velocity) - 222 : x(at.velocity) + 14, top: Math.min(y(at.spare), H - 130) }}>
+          <div className="pop pointer-events-none absolute z-10 w-52 p-3 text-[13px]" style={{ left: x(at.velocity) > width / 2 ? x(at.velocity) - 222 : x(at.velocity) + 14, top: Math.min(y(at.spare), H - 130) }}>
             <p className="font-medium">{at.name}, {place(at.warehouse)}</p>
             <p className="mt-1 text-neutral-300">{Math.round(at.cover)} days of cover, {at.leadTime}-day lead time</p>
             <p className="text-neutral-300">{at.velocity.toFixed(1)} sold per day</p>
@@ -186,9 +186,9 @@ function Aging({ rows, bucket, onBucket }) {
     <div className="space-y-2">
       {BUCKETS.map((b, i) => (
         <button key={b.label} type="button" aria-pressed={bucket === i} disabled={!values[i]} onClick={() => onBucket(i)}
-          className={`grid w-full grid-cols-[92px_1fr_64px] items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm enabled:hover:bg-white/5 ${bucket === i ? 'bg-white/10' : ''}`}>
+          className={`grid w-full grid-cols-[92px_1fr_64px] items-center gap-3 rounded px-2 py-2.5 text-left text-sm enabled:hover:bg-white/5 ${bucket === i ? 'bg-white/10' : ''}`}>
           <span className="text-neutral-200">{b.label} days</span>
-          <span className="h-5"><span className="block h-full rounded-r" style={{ width: `${(values[i] / max) * 100}%`, background: 'var(--s1)', opacity: bucket === null || bucket === i ? 1 : 0.35 }} /></span>
+          <span className="h-1"><span className="block h-full" style={{ width: `${(values[i] / max) * 100}%`, background: 'var(--s1)', opacity: bucket === null || bucket === i ? 1 : 0.35 }} /></span>
           <span className="text-right tabular-nums">{money(values[i], 0)}</span>
         </button>
       ))}

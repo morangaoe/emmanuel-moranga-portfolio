@@ -25,11 +25,12 @@ export default function LabPage({ id, brief, onOpen }) {
   const View = VIEWS[id];
   return (
     <main className="relative mx-auto max-w-6xl px-5 pb-20 pt-28 md:px-10 md:pt-32">
+      <p className="mono-label mb-4">{lab.index}</p>
       <h1 className="text-3xl font-light tracking-[-0.035em] sm:text-5xl">{lab.title}</h1>
       {!brief && <p className="mt-3 text-sm text-neutral-400">{lab.source || 'Synthetic data'}</p>}
       <div className="mt-10">
         {brief ? (
-          <section className="glass p-6 md:p-10"><Brief brief={lab.brief} />
+          <section className="panel p-5 sm:p-7"><Brief brief={lab.brief} />
             <button type="button" className="key key-solid mt-10" onClick={onOpen}>Open</button>
           </section>
         ) : (

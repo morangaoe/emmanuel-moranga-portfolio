@@ -23,7 +23,7 @@ export default function AuditLog({ timeline, fields, report }: Props) {
   const empty = !timeline.length;
   return (
     <Panel
-      className="mt-6"
+      className="mt-3"
       title="Audit and handoff"
       action={
         <div className="flex flex-wrap gap-2">
@@ -37,9 +37,9 @@ export default function AuditLog({ timeline, fields, report }: Props) {
       }
     >
       <h3 className="mb-2 font-medium">Required fields</h3>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
         {fields.map((f) => (
-          <li key={f.label} className="well min-w-0 break-words p-3">
+          <li key={f.label} className="min-w-0 break-words border-t border-[var(--hair)] pt-3">
             <p className="text-[13px] text-neutral-400">{f.label}</p>
             <Status tone={f.value ? 'good' : f.unavailable ? 'bad' : 'warn'}>{f.value ?? (f.unavailable ? 'Unavailable' : 'Missing')}</Status>
           </li>
@@ -48,9 +48,9 @@ export default function AuditLog({ timeline, fields, report }: Props) {
 
       <h3 className="mb-2 mt-7 font-medium">Event log</h3>
       {empty ? <p className="text-sm text-neutral-400">No events yet.</p> : (
-        <ol className="well max-h-[460px] overflow-y-auto" tabIndex={0} aria-label="Event log, oldest first">
+        <ol className="max-h-[460px] overflow-y-auto border-y border-[var(--hair)]" tabIndex={0} aria-label="Event log, oldest first">
           {timeline.map((e, i) => (
-            <li key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3 border-t border-white/5 px-4 py-3 text-sm first:border-t-0 sm:grid-cols-[44px_100px_minmax(0,1fr)]">
+            <li key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3 border-t border-[var(--hair)] py-3 pr-2 text-sm first:border-t-0 sm:grid-cols-[44px_100px_minmax(0,1fr)]">
               <span className="tabular-nums text-neutral-400">{clock(e.at)}</span>
               <span className="col-start-2 sm:col-start-auto"><Status tone={KINDS[e.kind].tone}>{KINDS[e.kind].label}</Status></span>
               <div className="col-start-2 min-w-0 break-words sm:col-start-auto">
@@ -61,7 +61,7 @@ export default function AuditLog({ timeline, fields, report }: Props) {
                     {e.scores.map((s) => (
                       <li key={s.key} className="grid grid-cols-[112px_minmax(0,1fr)_34px] items-center gap-2 text-[13px] text-neutral-300">
                         <span>{INTENTS[s.key].label}</span>
-                        <span className="h-1.5 bg-white/[0.07]" aria-hidden="true"><span className="block h-full" style={{ width: pct(s.score, 1), background: 'var(--s1)' }} /></span>
+                        <span className="h-1 bg-[var(--hair)]" aria-hidden="true"><span className="block h-full" style={{ width: pct(s.score, 1), background: 'var(--s1)' }} /></span>
                         <span className="text-right tabular-nums">{pct(s.score)}</span>
                       </li>
                     ))}
@@ -76,7 +76,7 @@ export default function AuditLog({ timeline, fields, report }: Props) {
       {!empty && (
         <details className="mt-4 text-sm" onToggle={(e) => setPreview(e.currentTarget.open)}>
           <summary className="cursor-pointer text-neutral-300">Preview JSON</summary>
-          {preview && <pre tabIndex={0} aria-label="Handoff JSON" className="well mt-2 max-h-72 overflow-auto p-4 text-[12px] text-neutral-300">{json}</pre>}
+          {preview && <pre tabIndex={0} aria-label="Handoff JSON" className="mt-3 max-h-72 overflow-auto border-t border-[var(--hair)] pt-3 text-[12px] text-neutral-300">{json}</pre>}
         </details>
       )}
     </Panel>

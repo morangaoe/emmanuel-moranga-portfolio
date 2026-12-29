@@ -23,14 +23,14 @@ export default function ProjectDrawer({ project, onClose, onPrev, onNext }) {
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/80 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Drawer Panel */}
       <aside
-        className="glass relative z-10 flex h-full w-full max-w-xl flex-col justify-between gap-10 overflow-y-auto !rounded-none p-8 md:p-12"
+        className="relative z-10 flex h-full w-full max-w-xl flex-col justify-between gap-10 overflow-y-auto border-l border-[var(--hair)] bg-[var(--surface)] p-8 md:p-12"
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
@@ -56,11 +56,10 @@ export default function ProjectDrawer({ project, onClose, onPrev, onNext }) {
             </h2>
 
             {/* Tools */}
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mono-num mt-6 flex flex-wrap gap-x-5 gap-y-1 text-neutral-300">
               {project.tools.map((tool) => (
                 <span
                   key={tool}
-                  className="border border-white/10 px-3 py-1 text-xs tracking-wide text-neutral-300"
                 >
                   {tool}
                 </span>

@@ -4,7 +4,7 @@ import { autoRefund, priceMatch, LABELS, TIE_BREAKERS, ITEMS, kappa } from './en
 
 export default function JudgmentLab() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <AutoRefund />
       <PriceMatch />
       <Rubric />
@@ -26,7 +26,7 @@ function AutoRefund() {
           <Slider label="Average refund" value={v.refund} min={10} max={200} format={(n) => money(n, 0)} onChange={set('refund')} />
           <Slider label="Cost to handle one claim by hand" value={v.handling} min={2} max={25} format={(n) => money(n, 0)} onChange={set('handling')} />
         </div>
-        <div className="well grid grid-cols-2 content-center gap-6 p-6">
+        <div className="grid grid-cols-2 content-center gap-6 lg:border-l lg:border-[var(--hair)] lg:pl-8">
           <Figure label="Saved per month" value={money(r.saved, 0)} />
           <Figure label="Lost per month" value={money(r.lost, 0)} />
           <Figure label="Net per month" value={money(r.net, 0)} />
@@ -88,12 +88,12 @@ function Rubric() {
         </div>
       </div>
 
-      <ol className="mt-8 grid gap-4 lg:grid-cols-2">
+      <ol className="mt-8 grid gap-x-8 gap-y-6 lg:grid-cols-2">
         {ITEMS.map((it, i) => {
           const picked = answers[i];
           const ok = picked === it.gold;
           return (
-            <li key={it.text} className="well p-4">
+            <li key={it.text} className="border-t border-[var(--hair)] pt-4">
               <p className="leading-relaxed">“{it.text}”</p>
               <div role="group" aria-label="Label" className="mt-3 flex flex-wrap gap-2">
                 {LABELS.map((l) => <button key={l.key} type="button" className="key px-3 text-[13px]" aria-pressed={picked === l.key} disabled={Boolean(picked) && picked !== l.key} onClick={() => setAnswers((a) => (a[i] ? a : { ...a, [i]: l.key }))}>{l.name}</button>)}
