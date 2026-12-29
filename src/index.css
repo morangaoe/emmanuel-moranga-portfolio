@@ -22,6 +22,13 @@
   --warn: #fbb315;
   --bad: #dc3c3d;
   --idle: #77777f;
+  /* Flat preview panels: hairlines and muted inks, readable as text */
+  --hair: #29292d;
+  --slate: #7c9cc4;
+  --terra: #d27a56;
+  --good-ink: #5fb277;
+  --warn-ink: #d8a94a;
+  --bad-ink: #ee7672;
   --surface: #0b0b0c;
   --grid: #232326;
   --axis: #98989f;
@@ -65,6 +72,12 @@
   --s2: #f47230;
   --s3: #00b894;
   --idle: #85858d;
+  --hair: #dcdce1;
+  --slate: #48698f;
+  --terra: #b0522e;
+  --good-ink: #24743d;
+  --warn-ink: #855a00;
+  --bad-ink: #bb2f2e;
   --surface: #ffffff;
   --grid: #e6e6ea;
   --axis: #66666e;
@@ -144,6 +157,68 @@ body {
     border-radius: 12px;
     background: var(--surface);
     box-shadow: var(--well-shadow);
+  }
+  /* One flat surface. The 1px gaps show the hairline colour behind the panels. */
+  .panels {
+    gap: 1px;
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    background: var(--hair);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel {
+    background: var(--surface);
+    transition: background-color 0.15s;
+  }
+  .panel:hover {
+    background: color-mix(in srgb, rgb(var(--ink)) 3%, var(--surface));
+  }
+  .panel:focus-visible {
+    outline-offset: -2px;
+    border-radius: 2px;
+  }
+  .mono-label,
+  .mono-num {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+  .mono-label {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--n400));
+  }
+  .flat-table th,
+  .flat-table td {
+    padding: 10px 0 10px 8px;
+    text-align: right;
+    font-weight: 400;
+  }
+  .flat-table th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .flat-table :is(th, td):nth-child(2),
+  .flat-table :is(th, td):nth-child(3) {
+    padding-right: 8px;
+  }
+  .flat-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+  .flat-table thead th {
+    padding-top: 0;
+  }
+  .flat-table tbody tr {
+    border-top: 1px solid var(--hair);
+  }
+  .flat-table tfoot tr {
+    border-top: 1px solid var(--axis);
+  }
+  .flat-table tfoot th,
+  .flat-table tfoot td {
+    padding-bottom: 0;
+    font-weight: 500;
   }
   .bar-glass {
     background: var(--bar);

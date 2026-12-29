@@ -1,68 +1,7 @@
 import React from 'react';
 import { LABS } from '../data/labs';
 import Brief from './Brief';
-import { money, signed } from './ui';
-import { SKUS, bestPrice, weeklyProfit } from '../labs/pricing/engine';
-import { RECORDS, summarise } from '../labs/inventory/engine';
-import { SOPS } from '../labs/support/sops';
-import { autoRefund } from '../labs/judgment/engine';
-import { GROUPS } from '../labs/disputes/results';
-
-// Each preview shows a real result from the lab it opens.
-const band = SKUS.find((s) => s.id === 'SW-560');
-const drift = RECORDS.map((r) => summarise(r, false)).sort((a, b) => b.driftValue - a.driftValue).slice(0, 3);
-const curve = (disputes) =>
-  Array.from({ length: 41 }, (_, i) => {
-    const p = 56 + i;
-    return `${i ? 'L' : 'M'}${i * 10},${(150 - weeklyProfit(band, p, disputes) / 48).toFixed(1)}`;
-  }).join('');
-
-const [untagged, older] = GROUPS;
-const PREVIEWS = {
-  disputes: (
-    <div className="grid gap-8 sm:grid-cols-2">
-      {[['Accuracy', 'accuracy'], ['Relief recall', 'recall']].map(([label, key]) => (
-        <div key={key}>
-          <p className="mb-4 text-lg">{label}</p>
-          {[untagged, older].map((g) => (
-            <div key={g.key} className="mb-3 text-sm">
-              <p className="flex justify-between text-neutral-300"><span>{g.label}</span><span className="tabular-nums">{(g[key] * 100).toFixed(1)}%</span></p>
-              <div className="mt-1.5 h-3 bg-white/[0.05]"><div className="h-full rounded-r" style={{ width: `${g[key] * 100}%`, background: 'var(--s1)' }} /></div>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-  pricing: (
-    <div>
-      <svg viewBox="0 0 400 150" className="h-36 w-full" preserveAspectRatio="none" aria-hidden="true">
-        <path d={curve(false)} fill="none" stroke="var(--s1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <path d={curve(true)} fill="none" stroke="var(--s2)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <p className="mt-3 text-sm text-neutral-300">{money(bestPrice(band, false))} → {money(bestPrice(band, true))} after disputes</p>
-    </div>
-  ),
-  support: (
-    <div className="flex h-full flex-col justify-end gap-2 text-sm">
-      <p className="self-end rounded-xl bg-white px-3 py-2 text-black">{SOPS.duplicate_charge.opener}</p>
-      <p className="self-start rounded-xl border border-dashed border-neutral-500 px-3 py-2 text-neutral-400 line-through">{SOPS.duplicate_charge.badDraft}</p>
-      <p className="text-neutral-300">Blocked</p>
-    </div>
-  ),
-  inventory: (
-    <table className="w-full text-sm">
-      <thead><tr className="text-left text-neutral-400"><th className="pb-2 font-normal">Product</th><th className="pb-2 text-right font-normal">Stock</th><th className="pb-2 text-right font-normal">Billing</th><th className="pb-2 text-right font-normal">Value</th></tr></thead>
-      <tbody>{drift.map((r) => <tr key={r.key} className="border-t border-white/10"><td className="py-2">{r.name}</td><td className="text-right tabular-nums">{signed(r.stockDiff)}</td><td className="text-right tabular-nums">{signed(r.billDiff)}</td><td className="text-right tabular-nums">{money(r.driftValue, 0)}</td></tr>)}</tbody>
-    </table>
-  ),
-  judgment: (
-    <div>
-      <p className="text-5xl font-light tracking-[-0.04em]">{(autoRefund({ claims: 1, holdShare: 0, refund: 48, handling: 6 }).killAt * 100).toFixed(1)}%</p>
-      <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-neutral-300">Bank holds at which auto-refunds lose money</p>
-    </div>
-  ),
-};
+import { PREVIEWS } from './Previews';
 
 export default function Prototypes({ brief, onOpen }) {
   return (
@@ -79,13 +18,17 @@ export default function Prototypes({ brief, onOpen }) {
           ))}
         </div>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {LABS.map((l) => (
-            <a key={l.id} href={`#/lab/${l.id}`} className="glass group flex flex-col p-6 md:first:col-span-2">
-              <h3 className="text-xl font-medium">{l.title} <span aria-hidden="true" className="inline-block text-neutral-400 transition-transform group-hover:translate-x-1">→</span></h3>
-              <div className="well mt-6 flex min-h-[216px] flex-1 flex-col justify-center p-5">{PREVIEWS[l.id]}</div>
-            </a>
-          ))}
+        <div className="panels mt-10 grid md:grid-cols-2">
+          {LABS.map((l) => {
+            const Preview = PREVIEWS[l.id];
+            return (
+              <a key={l.id} href={`#/lab/${l.id}`} className="panel group flex min-w-0 flex-col p-5 sm:p-7 md:first:col-span-2">
+                <p className="mono-label flex justify-between"><span>{l.index}</span><span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></p>
+                <h3 className="mt-3 text-lg font-medium tracking-[-0.015em]">{l.title}</h3>
+                <div className="mt-7"><Preview /></div>
+              </a>
+            );
+          })}
         </div>
       )}
     </section>

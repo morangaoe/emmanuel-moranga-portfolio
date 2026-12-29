@@ -1,6 +1,7 @@
 export const LABS = [
   {
     id: 'disputes',
+    index: '00 / STUDY',
     title: 'Credit dispute study',
     source: 'Published results',
     brief: {
@@ -12,6 +13,7 @@ export const LABS = [
   },
   {
     id: 'pricing',
+    index: '01 / PRICING',
     title: 'Pricing simulator',
     brief: {
       problem: 'The best-selling price can lose money.',
@@ -22,6 +24,7 @@ export const LABS = [
   },
   {
     id: 'support',
+    index: '02 / SUPPORT',
     title: 'Support bot workbench',
     brief: {
       problem: 'Bots fail when confidently wrong.',
@@ -32,6 +35,7 @@ export const LABS = [
   },
   {
     id: 'inventory',
+    index: '03 / OPS',
     title: 'Inventory reconciliation',
     brief: {
       problem: 'Three systems, three answers.',
@@ -42,6 +46,7 @@ export const LABS = [
   },
   {
     id: 'judgment',
+    index: '04 / DECISION RULE',
     title: 'Rejected ideas and labeling',
     brief: {
       problem: 'Hidden costs appear at volume.',
