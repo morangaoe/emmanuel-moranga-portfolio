@@ -85,7 +85,6 @@ export default function Prototypes({ brief, onOpen }) {
           {LABS.map((l) => (
             <a key={l.id} href={`#/lab/${l.id}`} className="glass group flex flex-col p-6 md:first:col-span-2 transition-[filter] hover:brightness-125">
               <h3 className="text-xl font-medium">{l.title} <span aria-hidden="true" className="inline-block text-neutral-400 transition-transform group-hover:translate-x-1">→</span></h3>
-              <p className="mt-2 max-w-[46ch] leading-relaxed text-neutral-400">{l.line}</p>
               <div className="well mt-6 flex min-h-[216px] flex-1 flex-col justify-center p-5">{PREVIEWS[l.id]}</div>
             </a>
           ))}

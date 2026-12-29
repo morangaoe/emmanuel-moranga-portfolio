@@ -157,9 +157,6 @@ export default function App() {
                 <h3 className="text-xl font-normal tracking-[-0.02em] text-white transition-transform duration-200 group-hover:translate-x-1 md:text-2xl">
                   {project.title}
                 </h3>
-                <p className="mt-1 text-sm font-light text-neutral-400">
-                  {project.subtitle}
-                </p>
               </div>
               <div className="flex items-center gap-6">
                 <span className="text-xs uppercase tracking-[0.16em] text-neutral-400">
