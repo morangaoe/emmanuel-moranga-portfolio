@@ -9,13 +9,13 @@ The study page uses published figures. The other labs use synthetic data. Each l
 |---|---|
 | `#/lab/disputes` | Results, fairness audit and model card from the credit dispute paper |
 | `#/lab/pricing` | Price optimizer with weighted samples and guardrails (`sim.js`), plus pricing rules and shadow mode (`engine.js`) |
-| `#/lab/support` | Chat bot driven by its SOP, intent scoring, failure injection, handoff summary |
+| `#/lab/support` | SOP-driven bot, rule overrides with before/after replay, audit log, ledger outage, Markdown and JSON export |
 | `#/lab/inventory` | Stock cover, ageing, and three-way reconciliation with an audit trail |
 | `#/lab/judgment` | Rejected automations with kill metrics, and a labeling rubric scored with kappa |
 
 The **Decision brief** button swaps each lab for Problem, Constraint, Trade-off and Verification.
 
-`npm test` checks the engines. After changing pricing or inventory data, run `npm run artifacts`
+`npm test` checks the engines and `npm run typecheck` checks the support lab's TypeScript. After changing pricing or inventory data, run `npm run artifacts`
 to regenerate the model card and SQL file.
 
 ## Features

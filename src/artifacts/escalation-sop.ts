@@ -1,8 +1,10 @@
 // Redlined SOP. Each line is a list of parts: plain text, {del} or {ins}.
-export const REDLINE = {
+export type RedlinePart = string | { del: string; ins?: undefined } | { ins: string; del?: undefined };
+
+export const REDLINE: { title: string; lines: { parts: RedlinePart[]; why: string }[] } = {
   title: 'SOP-117 Duplicate charge: escalation, version 2 to version 3',
   lines: [
-    { parts: ['1. Confirm the order number and the amount ', { del: 'if the customer has them' }, { ins: 'before opening any billing tool' }, '.'], why: 'Optional fields were skipped, so tier 2 had to ask again.' },
+    { parts: ['1. Confirm the order number, card last four and amount ', { del: 'if the customer has them' }, { ins: 'before opening any billing tool' }, '.'], why: 'Optional fields were skipped, so tier 2 had to ask again.' },
     { parts: ['2. ', { del: 'Check the payment in the admin panel.' }, { ins: 'Check the ledger. Record each capture ID and whether it has settled.' }], why: 'The admin panel shows holds and captures alike.' },
     { parts: ['3. ', { del: 'If two charges are visible, refund one.' }, { ins: 'Refund only when two captures have settled. A hold is not a charge.' }], why: 'Refunding a hold pays out money that was never collected.' },
     { parts: ['4. Escalate to tier 2 ', { del: 'when needed' }, { ins: 'when two captures have settled, or a hold is older than 7 days' }, '.'], why: '"When needed" cannot be audited.' },

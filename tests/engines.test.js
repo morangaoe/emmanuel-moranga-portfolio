@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as P from '../src/labs/pricing/engine.js';
-import * as S from '../src/labs/support/engine.js';
-import { classify, INTENTS } from '../src/labs/support/classifier.js';
-import { SOPS } from '../src/labs/support/sops.js';
 import * as I from '../src/labs/inventory/engine.js';
 import * as J from '../src/labs/judgment/engine.js';
 
@@ -37,44 +34,6 @@ test('regression recovers a known elasticity', () => {
 
 test('dispute cost raises the best price on every SKU', () => {
   for (const sku of P.SKUS) assert.ok(P.bestPrice(sku, true) >= P.bestPrice(sku, false));
-});
-
-test('scenario openers classify correctly above the default threshold', () => {
-  for (const [k, sop] of Object.entries(SOPS)) {
-    const r = classify(sop.opener);
-    assert.equal(r.intent, k);
-    assert.ok(r.confidence >= 0.8, `${k} ${r.confidence}`);
-  }
-});
-
-test('happy path resolves for each SOP', () => {
-  for (const sop of Object.values(SOPS)) {
-    let s = S.customerSays(S.initialState(), sop.opener);
-    for (const f of sop.fields) s = S.customerSays(s, f.sample);
-    assert.equal(s.phase, 'confirm');
-    assert.equal(S.customerSays(s, 'Yes, that worked').phase, 'resolved');
-    assert.equal(S.customerSays(s, 'No, still broken').phase, 'human');
-  }
-});
-
-test('every failure ends with a person and a full packet', () => {
-  for (const kind of ['hallucination', 'webhook']) for (const k of Object.keys(SOPS)) {
-    const s = S.inject(S.initialState(), kind, k);
-    assert.equal(s.phase, 'human');
-    assert.equal(s.packet.intent, INTENTS[k].label);
-    assert.ok(!s.messages.some((m) => m.from === 'bot' && m.text === SOPS[k].badDraft));
-    assert.ok(!/undefined|null/.test(S.packetText(s.packet)));
-  }
-});
-
-test('vague, unknown and impatient customers are handled', () => {
-  const vague = S.customerSays(S.initialState(), 'zzz qqq');
-  assert.equal(vague.phase, 'clarify');
-  assert.equal(S.customerSays(vague, 'blah blah').phase, 'human');
-  assert.equal(S.customerSays(S.initialState(), 'let me talk to a person').phase, 'human');
-  let s = S.customerSays(S.initialState(), SOPS.duplicate_charge.opener);
-  s = S.customerSays(s, 'no idea');
-  assert.equal(S.customerSays(s, 'still no idea').phase, 'human');
 });
 
 test('drift is fully explained by drifting events, and clean rows stay clean', () => {

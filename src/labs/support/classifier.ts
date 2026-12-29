@@ -1,6 +1,8 @@
 // A small naive Bayes intent model, trained on the phrases below when the page
 // loads. It is deliberately tiny so its mistakes are easy to provoke.
-export const INTENTS = {
+import type { Intent, Score, Classification } from './types.ts';
+
+export const INTENTS: Record<Intent, { label: string; examples: string[] }> = {
   failed_payment: {
     label: 'Failed payment',
     examples: [
@@ -40,7 +42,7 @@ export const INTENTS = {
 
 const STOP = new Set('a an the my i is was it to for on of in and me at do be are this that you your with but when'.split(' '));
 
-export const tokenize = (text) =>
+export const tokenize = (text: string): string[] =>
   text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
@@ -49,10 +51,10 @@ export const tokenize = (text) =>
     .map((w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w));
 
 const model = (() => {
-  const vocab = new Set();
-  const counts = {};
-  const totals = {};
-  for (const [key, { examples }] of Object.entries(INTENTS)) {
+  const vocab = new Set<string>();
+  const counts = {} as Record<Intent, Record<string, number>>;
+  const totals = {} as Record<Intent, number>;
+  for (const [key, { examples }] of Object.entries(INTENTS) as [Intent, { examples: string[] }][]) {
     counts[key] = {};
     totals[key] = 0;
     for (const word of examples.flatMap(tokenize)) {
@@ -64,20 +66,20 @@ const model = (() => {
   return { vocab, counts, totals };
 })();
 
-export function classify(text) {
+export function classify(text: string): Classification {
   const words = tokenize(text).filter((w) => model.vocab.has(w));
-  const logs = Object.keys(INTENTS).map((key) => [
+  const logs = (Object.keys(INTENTS) as Intent[]).map((key): [Intent, number] => [
     key,
-    words.reduce(
+    words.reduce<number>(
       (t, w) => t + Math.log(((model.counts[key][w] || 0) + 0.5) / (model.totals[key] + 0.5 * model.vocab.size)),
       0
     ),
   ]);
   const max = Math.max(...logs.map(([, v]) => v));
-  const exp = logs.map(([k, v]) => [k, Math.exp(v - max)]);
+  const exp = logs.map(([k, v]): [Intent, number] => [k, Math.exp(v - max)]);
   const sum = exp.reduce((t, [, v]) => t + v, 0);
-  const scores = exp.map(([key, v]) => ({ key, score: v / sum })).sort((a, b) => b.score - a.score);
+  const scores: Score[] = exp.map(([key, v]) => ({ key, score: v / sum })).sort((a, b) => b.score - a.score);
   return { scores, intent: scores[0].key, confidence: scores[0].score, known: words };
 }
 
-export const wantsHuman = (text) => /\b(human|agent|person|representative|manager|someone real)\b/i.test(text);
+export const wantsHuman = (text: string): boolean => /\b(human|agent|person|representative|manager|someone real)\b/i.test(text);
