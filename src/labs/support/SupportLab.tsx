@@ -201,7 +201,7 @@ function Bubble({ m }: { m: Message }) {
   }
   const mine = m.from === 'customer';
   return (
-    <div className={`max-w-[88%] shrink-0 break-words rounded-xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? 'self-end bg-[#e8e8ec] text-black' : 'self-start bg-[#1e1e21] text-neutral-100'}`}>
+    <div className={`max-w-[88%] shrink-0 break-words rounded-xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? 'self-end bg-white text-black' : 'self-start bg-[var(--bubble)] text-neutral-100'}`}>
       <span className="sr-only">{mine ? 'Customer: ' : 'Bot: '}</span>{m.text}
       {m.unsafe && <span className="mt-2 block border-t border-white/15 pt-2"><Status tone="bad">Unsafe: {m.unsafe}</Status></span>}
     </div>

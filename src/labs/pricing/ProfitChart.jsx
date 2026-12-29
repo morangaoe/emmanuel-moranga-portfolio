@@ -41,7 +41,7 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
   const line = (v, key) => weeklyProfit(sku, v, key === 'net');
   const active = disputes ? 'net' : 'gross';
   const markers = [
-    { label: 'Rules', price: rule, color: '#fff' },
+    { label: 'Rules', price: rule, color: 'rgb(var(--ink))' },
     ...(model ? [{ label: 'Regression', price: model, color: 'var(--s3)' }] : []),
   ];
   const at = hover === null ? null : points[hover];
@@ -90,13 +90,13 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
           <text x={width - M.r} y={H - 5} textAnchor="end" fontSize="12" fill="var(--axis)">Price</text>
           {floor > lo && floor < hi && (
             <g>
-              <line x1={x(floor)} x2={x(floor)} y1={M.t - 8} y2={H - M.b} stroke="#b9b9c0" strokeWidth="1.5" strokeDasharray="6 4" />
-              <text x={x(floor)} y={M.t - 15} textAnchor={x(floor) > width * 0.7 ? 'end' : x(floor) < 110 ? 'start' : 'middle'} fontSize="12" fill="#d4d4d9">Margin floor {money(floor)}</text>
+              <line x1={x(floor)} x2={x(floor)} y1={M.t - 8} y2={H - M.b} stroke="var(--ref)" strokeWidth="1.5" strokeDasharray="6 4" />
+              <text x={x(floor)} y={M.t - 15} textAnchor={x(floor) > width * 0.7 ? 'end' : x(floor) < 110 ? 'start' : 'middle'} fontSize="12" fill="var(--label)">Margin floor {money(floor)}</text>
             </g>
           )}
           <path d={path('gross')} fill="none" stroke="var(--s1)" strokeWidth="2" strokeLinejoin="round" />
           {disputes && <path d={path('net')} fill="none" stroke="var(--s2)" strokeWidth="2" strokeLinejoin="round" />}
-          {at && <line x1={x(at.price)} x2={x(at.price)} y1={M.t} y2={H - M.b} stroke="#77777f" />}
+          {at && <line x1={x(at.price)} x2={x(at.price)} y1={M.t} y2={H - M.b} stroke="var(--dot)" />}
           {markers.map((m) => (
             <circle key={m.label} cx={x(m.price)} cy={y(line(m.price, active))} r="6" fill={m.color} stroke="var(--surface)" strokeWidth="2" />
           ))}
@@ -115,8 +115,8 @@ export default function ProfitChart({ sku, disputes, floor, rule, model }) {
       </div>
       <p className="mt-4 text-sm leading-relaxed text-neutral-300">
         {disputes
-          ? `Before disputes, ${money(bestGross)} looks like the best price. After disputes at ${pct(sku.disputeRate, 1)} of orders, it moves to ${money(bestNet)}. Every extra unit sold cheaply brings its share of disputes with it.`
-          : `Ignoring disputes, ${money(bestGross)} looks like the best price. Turn dispute cost on to see it move.`}
+          ? `Best price: ${money(bestGross)} before disputes, ${money(bestNet)} after.`
+          : `Best price: ${money(bestGross)}, ignoring disputes.`}
       </p>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-neutral-300">Show these values as a table</summary>

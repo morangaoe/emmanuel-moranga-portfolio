@@ -18,6 +18,10 @@ The **Decision brief** button swaps each lab for Problem, Constraint, Trade-off 
 `npm test` checks the engines and `npm run typecheck` checks the support lab's TypeScript. After changing pricing or inventory data, run `npm run artifacts`
 to regenerate the model card and SQL file.
 
+## Theme
+Dark by default, with a light mode switch in the header. Every colour is a variable in `src/index.css`.
+In Tailwind classes, `white` means text colour and `black` means page colour, so both flip with the theme.
+
 ## Features
 - Single centered Earth-at-night hero image blended seamlessly into pure black space.
 - Hairline-divided (`#1A1A1A`) portfolio explorer with `All`, `Pricing`, `Data`, and `Support` filters.

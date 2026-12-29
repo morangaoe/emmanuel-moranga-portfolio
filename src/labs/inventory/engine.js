@@ -116,10 +116,10 @@ export function summarise(record, includeDisputes) {
 }
 
 export const ACTIONS = {
-  reorder: { label: 'Reorder now', detail: 'Stock runs out before a new order lands', value: (r) => Math.ceil(-r.spare * r.velocity) * r.cost },
-  count: { label: 'Recount stock', detail: 'ERP and the warehouse disagree', value: (r) => Math.abs(r.stockDiff) * r.cost },
-  billing: { label: 'Fix billing', detail: 'Billed units do not match shipped units', value: (r) => Math.abs(r.billDiff) * r.price },
-  markdown: { label: 'Mark down', detail: 'No sale in more than 60 days', value: (r) => r.stockValue },
+  reorder: { label: 'Reorder now', value: (r) => Math.ceil(-r.spare * r.velocity) * r.cost },
+  count: { label: 'Recount stock', value: (r) => Math.abs(r.stockDiff) * r.cost },
+  billing: { label: 'Fix billing', value: (r) => Math.abs(r.billDiff) * r.price },
+  markdown: { label: 'Mark down', value: (r) => r.stockValue },
 };
 
 export const BUCKETS = [

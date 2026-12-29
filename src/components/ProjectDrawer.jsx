@@ -54,9 +54,6 @@ export default function ProjectDrawer({ project, onClose, onPrev, onNext }) {
             <h2 className="text-3xl font-normal tracking-[-0.03em] text-white md:text-4xl">
               {project.title}
             </h2>
-            <p className="mt-3 text-sm font-light text-neutral-400">
-              {project.subtitle}
-            </p>
 
             {/* Tools */}
             <div className="mt-8 flex flex-wrap gap-2">
@@ -78,9 +75,6 @@ export default function ProjectDrawer({ project, onClose, onPrev, onNext }) {
 
             {/* Deliverables */}
             <div className="mt-12 border-t border-white/10 pt-8">
-              <p className="mb-5 text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-                Key Deliverables
-              </p>
               <ul className="space-y-4">
                 {project.deliverables.map((item, idx) => (
                   <li

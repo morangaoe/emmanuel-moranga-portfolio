@@ -83,7 +83,7 @@ export default memo(function OptimumChart({ params, result }) {
           }}>
           <defs>
             <pattern id={`${id}h`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="7" height="7" fill="rgba(255,255,255,.025)" /><line x1="0" x2="0" y1="0" y2="7" stroke="rgba(255,255,255,.17)" strokeWidth="1.5" />
+              <rect width="7" height="7" fill="rgb(var(--ink)/.025)" /><line x1="0" x2="0" y1="0" y2="7" stroke="rgb(var(--ink)/.17)" strokeWidth="1.5" />
             </pattern>
             <clipPath id={`${id}c`}><rect x={M.l} y={M.t - 6} width={Math.max(0, width - M.l - M.r)} height={H - M.t - M.b + 6} /></clipPath>
           </defs>
@@ -97,7 +97,7 @@ export default memo(function OptimumChart({ params, result }) {
             <path d={path(baseline)} stroke="var(--s1)" />
             <path d={path(adjusted)} stroke="var(--s2)" />
           </g>
-          {at && <line x1={x(at.price)} x2={x(at.price)} y1={M.t} y2={H - M.b} stroke="#77777f" />}
+          {at && <line x1={x(at.price)} x2={x(at.price)} y1={M.t} y2={H - M.b} stroke="var(--dot)" />}
           {optima.map(({ key, r, rate, color, row }) => {
             const shown = r.price ?? null;
             const ghost = r.free !== null && r.free !== shown && r.free >= lo && r.free <= hi;
@@ -108,7 +108,7 @@ export default memo(function OptimumChart({ params, result }) {
                   <>
                     <line x1={x(shown)} x2={x(shown)} y1={row + 5} y2={y(Math.max(bottom, valueAt(shown, rate)))} stroke={color} strokeOpacity=".7" />
                     <circle cx={x(shown)} cy={y(Math.max(bottom, valueAt(shown, rate)))} r="6" fill={color} stroke="var(--surface)" strokeWidth="2" />
-                    <text x={x(shown) + (x(shown) > width - 110 ? -6 : 6)} y={row} textAnchor={x(shown) > width - 110 ? 'end' : 'start'} fontSize="12" fill="#ededf0">{key} {money(shown)}</text>
+                    <text x={x(shown) + (x(shown) > width - 110 ? -6 : 6)} y={row} textAnchor={x(shown) > width - 110 ? 'end' : 'start'} fontSize="12" fill="var(--label)">{key} {money(shown)}</text>
                   </>
                 )}
               </g>
@@ -134,7 +134,7 @@ export default memo(function OptimumChart({ params, result }) {
 const Key = ({ color, text, block, hollow }) => (
   <span className="inline-flex items-center gap-2">
     <span aria-hidden="true" className={block ? 'h-3 w-4' : hollow ? 'h-2.5 w-2.5 rounded-full border-2 border-neutral-300' : 'h-0.5 w-4'}
-      style={{ background: block ? 'repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 1.5px,rgba(255,255,255,.05) 1.5px 5px)' : hollow ? undefined : color }} />
+      style={{ background: block ? 'repeating-linear-gradient(135deg,rgb(var(--ink)/.35) 0 1.5px,rgb(var(--ink)/.05) 1.5px 5px)' : hollow ? undefined : color }} />
     {text}
   </span>
 );

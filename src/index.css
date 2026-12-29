@@ -4,7 +4,16 @@
 
 :root {
   color-scheme: dark;
-  /* Chart series, checked for colour-blind separation on near-black */
+  /* Tailwind tokens: ink is text, paper is the page */
+  --ink: 255 255 255;
+  --paper: 0 0 0;
+  --n100: 245 245 245;
+  --n200: 229 229 229;
+  --n300: 212 212 212;
+  --n400: 163 163 163;
+  --n500: 115 115 115;
+  --n600: 82 82 82;
+  /* Chart series, checked for colour-blind separation on each surface */
   --s1: #338ced;
   --s2: #e76624;
   --s3: #00a888;
@@ -12,15 +21,80 @@
   --good: #0aac23;
   --warn: #fbb315;
   --bad: #dc3c3d;
+  --idle: #77777f;
   --surface: #0b0b0c;
   --grid: #232326;
   --axis: #98989f;
+  --ref: #b9b9c0;
+  --label: #ededf0;
+  --dot: #8e8e96;
+  --bubble: #1e1e21;
+  /* Gloss */
+  --page:
+    radial-gradient(120% 60% at 50% -32%, rgba(214, 224, 240, 0.2), transparent 62%),
+    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.055) 33%, rgba(255, 255, 255, 0.012) 41%, transparent 41.2%),
+    linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, 0.035) 66%, transparent 66.2%),
+    radial-gradient(80% 40% at 50% 122%, rgba(200, 212, 235, 0.13), transparent 70%),
+    #000;
+  --glass:
+    linear-gradient(158deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.022) 26%, transparent 26.3%),
+    linear-gradient(180deg, #131315, #070708 70%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -18px 30px -24px rgba(255, 255, 255, 0.14), 0 24px 48px -24px #000;
+  --well-shadow: inset 0 2px 10px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(255, 255, 255, 0.07);
+  --bar: linear-gradient(180deg, rgba(28, 28, 31, 0.82), rgba(4, 4, 5, 0.78));
+  --key: linear-gradient(180deg, #2d2d31 0%, #1a1a1d 49%, #101012 50%, #161618 100%);
+  --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 6px #000;
+  --key-on: linear-gradient(180deg, #fff 0%, #ececee 49%, #d3d3d8 50%, #e9e9ec 100%);
+  --lift: brightness(1.3);
+  --track-on: #e8e8ec;
+  --track-off: #26262a;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ink: 17 17 19;
+  --paper: 255 255 255;
+  --n100: 24 24 27;
+  --n200: 39 39 43;
+  --n300: 63 63 69;
+  --n400: 92 92 100;
+  --n500: 130 130 138;
+  --n600: 170 170 178;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --idle: #85858d;
+  --surface: #ffffff;
+  --grid: #e6e6ea;
+  --axis: #66666e;
+  --ref: #66666e;
+  --label: #222226;
+  --dot: #85858d;
+  --bubble: #ececf0;
+  --page:
+    radial-gradient(120% 60% at 50% -32%, #fff, transparent 62%),
+    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.9) 33%, rgba(255, 255, 255, 0.25) 41%, transparent 41.2%),
+    linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, 0.7) 66%, transparent 66.2%),
+    #ebebef;
+  --glass:
+    linear-gradient(158deg, #fff 0%, rgba(255, 255, 255, 0.55) 26%, transparent 26.3%),
+    linear-gradient(180deg, #f9f9fb, #f1f1f4 70%);
+  --glass-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(17, 17, 19, 0.07), 0 18px 36px -24px rgba(17, 17, 19, 0.35);
+  --well-shadow: inset 0 1px 4px rgba(17, 17, 19, 0.1), inset 0 0 0 1px rgba(17, 17, 19, 0.07);
+  --bar: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(240, 240, 244, 0.8));
+  --key: linear-gradient(180deg, #fff 0%, #f6f6f8 49%, #e9e9ed 50%, #f1f1f4 100%);
+  --key-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(17, 17, 19, 0.14), 0 1px 3px rgba(17, 17, 19, 0.16);
+  --key-on: linear-gradient(180deg, #3a3a40 0%, #232327 49%, #121214 50%, #1b1b1e 100%);
+  --lift: brightness(0.96);
+  --track-on: #2a2a2f;
+  --track-off: #d3d3da;
 }
 
 html,
 body {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
   font-family: 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
 }
 body {
@@ -32,52 +106,58 @@ body {
   mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0) 76%);
 }
 
-/* Polished black: studio light reflected across a dark, curved surface. */
+/* On a light page the photo is framed instead of fading into black. */
+[data-theme='light'] .earth-mask {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-radius: 20px;
+  opacity: 1;
+  box-shadow: 0 30px 60px -30px rgba(17, 17, 19, 0.6);
+}
+
+/* Studio light reflected across a polished surface. */
 .gloss-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(120% 60% at 50% -32%, rgba(214, 224, 240, 0.2), transparent 62%),
-    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.055) 33%, rgba(255, 255, 255, 0.012) 41%, transparent 41.2%),
-    linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, 0.035) 66%, transparent 66.2%),
-    radial-gradient(80% 40% at 50% 122%, rgba(200, 212, 235, 0.13), transparent 70%),
-    #000;
+  background: var(--page);
 }
 
 @layer components {
   .glass {
     position: relative;
     border-radius: 16px;
-    background:
-      linear-gradient(158deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.022) 26%, transparent 26.3%),
-      linear-gradient(180deg, #131315, #070708 70%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-      inset 0 -18px 30px -24px rgba(255, 255, 255, 0.14),
-      0 24px 48px -24px #000;
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
+  }
+  a.glass,
+  button.glass {
+    transition: filter 0.15s;
+  }
+  a.glass:hover,
+  button.glass:hover {
+    filter: var(--lift);
   }
   /* Recessed well for charts, threads and code */
   .well {
     border-radius: 12px;
     background: var(--surface);
-    box-shadow: inset 0 2px 10px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(255, 255, 255, 0.07);
+    box-shadow: var(--well-shadow);
   }
   .bar-glass {
-    background: linear-gradient(180deg, rgba(28, 28, 31, 0.82), rgba(4, 4, 5, 0.78));
+    background: var(--bar);
     backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 -1px 0 rgb(var(--ink) / 0.08);
   }
   .key {
     @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[10px] px-4 text-sm text-neutral-100;
-    background: linear-gradient(180deg, #2d2d31 0%, #1a1a1d 49%, #101012 50%, #161618 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 6px #000;
+    background: var(--key);
+    box-shadow: var(--key-shadow);
     transition: filter 0.15s;
   }
   .key:hover:not(:disabled) {
-    filter: brightness(1.35);
+    filter: var(--lift);
   }
   .key:active:not(:disabled) {
     filter: brightness(0.85);
@@ -88,8 +168,8 @@ body {
   }
   .key[aria-pressed='true'],
   .key-solid {
-    color: #000;
-    background: linear-gradient(180deg, #fff 0%, #ececee 49%, #d3d3d8 50%, #e9e9ec 100%);
+    color: rgb(var(--paper));
+    background: var(--key-on);
   }
   /* A table on wide screens, one block of labelled values per row on phones */
   .stack-table {
@@ -105,15 +185,15 @@ body {
     text-align: left;
   }
   .stack-table thead th {
-    color: #a3a3a3;
+    color: rgb(var(--n400));
     vertical-align: bottom;
   }
   .stack-table tbody tr,
   .stack-table tfoot tr {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgb(var(--ink) / 0.08);
   }
   .stack-table tfoot tr {
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: rgb(var(--ink) / 0.25);
   }
   @media (max-width: 899px) {
     .stack-table,
@@ -150,7 +230,7 @@ body {
       content: attr(data-label);
       display: block;
       font-size: 13px;
-      color: #a3a3a3;
+      color: rgb(var(--n400));
     }
     .stack-table td > span > span:first-child {
       margin-left: 0;
@@ -162,7 +242,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid rgb(var(--ink));
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -178,13 +258,13 @@ input[type='range'] {
 input[type='range']::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 6px;
-  background: linear-gradient(90deg, #e8e8ec var(--fill, 0%), #26262a var(--fill, 0%));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(90deg, var(--track-on) var(--fill, 0%), var(--track-off) var(--fill, 0%));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 input[type='range']::-moz-range-track {
   height: 6px;
   border-radius: 6px;
-  background: linear-gradient(90deg, #e8e8ec var(--fill, 0%), #26262a var(--fill, 0%));
+  background: linear-gradient(90deg, var(--track-on) var(--fill, 0%), var(--track-off) var(--fill, 0%));
 }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -193,7 +273,7 @@ input[type='range']::-webkit-slider-thumb {
   margin-top: -7px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #fff 0 12%, #6a6a72 34%, #17171a 72%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 3px 8px #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 3px 8px rgba(0, 0, 0, 0.6);
 }
 input[type='range']::-moz-range-thumb {
   width: 20px;

@@ -16,13 +16,12 @@ export default memo(function SampleTable({ results, view, onView, weights, onWei
     <Panel
       className="mt-6"
       title="Weighted samples"
-      note="The sample has too many orders from high-dispute channels. Weights bring each segment back to its share of real sales before the dispute rate is estimated."
       action={<Choices label="Sample view" options={VIEWS} value={view} onChange={onView} />}
     >
       <div className="mb-6 grid grid-cols-2 gap-6 md:grid-cols-4">
         <Figure label="Orders in sample" value={int(sample.n)} />
-        <Figure label="Effective sample size" value={int(sample.nEff)} note={`${pct(sample.nEff / sample.n)} of the orders. Uneven weights cost precision.`} />
-        <Figure label="Dispute rate" value={sample.rate === null ? 'Unknown' : pct(sample.rate, 1)} note={weighted ? 'Weighted' : 'Raw count'} />
+        <Figure label="Effective sample size" value={int(sample.nEff)} note={`${pct(sample.nEff / sample.n)} of orders`} />
+        <Figure label="Dispute rate" value={sample.rate === null ? 'Unknown' : pct(sample.rate, 1)} />
         <Figure label="Best price after disputes" value={price(results[view])} note={weighted ? `Unweighted: ${price(results.raw)}` : `Weighted: ${price(results.weighted)}`} />
       </div>
       <table className="stack-table w-full text-sm">
@@ -62,7 +61,7 @@ export default memo(function SampleTable({ results, view, onView, weights, onWei
         </tfoot>
       </table>
       <p className="mt-5 max-w-[75ch] text-sm leading-relaxed text-neutral-400">
-        Segments differ only in dispute rate and share the same demand curve, so weights never move the price before disputes. Each part of the price change is that segment’s share of expected disputes. Effective sample size is (Σw)² ÷ Σw² across all orders.
+        Segments share one demand curve. Effective size = (Σw)² ÷ Σw²
       </p>
     </Panel>
     </div>

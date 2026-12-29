@@ -2,7 +2,7 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import { Panel, Slider, Choices, Status, Figure, money, pct } from '../../components/ui';
 import { useFrameValue } from '../../lib/hooks';
 import { rebalance } from './engine';
-import { PRESETS, GUARDRAILS, MAX_RATE, SEGMENTS, simulate, unitLedger } from './sim';
+import { PRESETS, GUARDRAILS, simulate, unitLedger } from './sim';
 import OptimumChart from './OptimumChart';
 import SampleTable from './SampleTable';
 
@@ -43,7 +43,7 @@ export default function OptimizerView() {
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="order-last min-w-0 lg:order-none"><Controls params={params} set={set} /></div>
         <div className="min-w-0 space-y-6">
-          <Panel title="Profit at every price" note="USD per unit offered: the value of one sale times the chance of making it.">
+          <Panel title="Profit at every price" note="USD per unit offered">
             <OptimumChart params={live} result={result} />
           </Panel>
           <Guardrails result={result} />
@@ -61,16 +61,16 @@ const Summary = memo(function Summary({ result, weighted }) {
   return (
     <div className="mt-6 border-t border-white/10 pt-6">
       <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Figure label="Best price before disputes" value={before.price === null ? 'None' : money(before.price)} note={before.status === 'clamped' ? `Held by ${GUARDRAILS[before.binding].toLowerCase()}` : 'Dispute cost ignored'} />
-        <Figure label="Best price after disputes" value={after.price === null ? 'None' : money(after.price)} note={after.status === 'clamped' ? `Held by ${GUARDRAILS[after.binding].toLowerCase()}` : 'Dispute cost included'} />
-        <Figure label="Price change" value={delta === null ? 'None' : signedMoney(delta)} note="After minus before" />
-        <Figure label="Dispute rate" value={sample.rate === null ? 'Unknown' : pct(sample.rate, 1)} note="Of units sold, in this sample" />
+        <Figure label="Best price before disputes" value={before.price === null ? 'None' : money(before.price)} note={before.status === 'clamped' ? `Held by ${GUARDRAILS[before.binding].toLowerCase()}` : undefined} />
+        <Figure label="Best price after disputes" value={after.price === null ? 'None' : money(after.price)} note={after.status === 'clamped' ? `Held by ${GUARDRAILS[after.binding].toLowerCase()}` : undefined} />
+        <Figure label="Price change" value={delta === null ? 'None' : signedMoney(delta)} />
+        <Figure label="Dispute rate" value={sample.rate === null ? 'Unknown' : pct(sample.rate, 1)} />
       </div>
       {delta !== null && (
         <div className="mt-6">
           <p className="text-sm text-neutral-400">
-            Where the {signedMoney(delta)} comes from, by {weighted ? 'weighted' : 'unweighted'} segment.{' '}
-            <button type="button" className="textlink" onClick={() => document.getElementById('samples').scrollIntoView()}>{weighted ? 'Change the weights' : 'See the samples'}</button>
+            Price change by segment{' '}
+            <button type="button" className="textlink" onClick={() => document.getElementById('samples').scrollIntoView()}>{weighted ? 'Edit weights' : 'View samples'}</button>
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 md:grid-cols-5">
             {sample.rows.map((r) => (
@@ -118,29 +118,28 @@ function Problem({ result }) {
 }
 
 const OBJECTIVES = [
-  ['contribution', 'Contribution', 'After card fees and disputes'],
-  ['margin', 'Gross margin', 'Price minus unit cost'],
-  ['revenue', 'Revenue', 'Price only'],
+  ['contribution', 'Contribution'],
+  ['margin', 'Gross margin'],
+  ['revenue', 'Revenue'],
 ];
 const usd = (v) => money(v);
 const percent = (v) => `${Math.round(v)}%`;
 
 const Controls = memo(function Controls({ params: p, set }) {
-  const peak = Math.max(...SEGMENTS.map((s) => s.rate)) * p.disputeLevel;
   return (
-    <Panel title="Objective" note="What the best price should maximise. The three always total 100%.">
+    <Panel title="Objective">
       <div className="space-y-4">
-        {OBJECTIVES.map(([key, label, hint]) => (
-          <Slider key={key} label={label} hint={hint} value={p.objective[key]} format={percent} onChange={(v) => set('objective', rebalance(p.objective, key, v))} />
+        {OBJECTIVES.map(([key, label]) => (
+          <Slider key={key} label={label} value={p.objective[key]} format={percent} onChange={(v) => set('objective', rebalance(p.objective, key, v))} />
         ))}
       </div>
       <Group title="Demand">
         <Slider label="Competitor price" min={40} max={110} step={0.5} value={p.competitor} format={usd} onChange={(v) => set('competitor', v)} />
-        <Slider label="Price sensitivity" min={2} max={15} step={0.5} value={p.sensitivity} hint="Higher means shoppers leave faster above the competitor price" onChange={(v) => set('sensitivity', v)} />
+        <Slider label="Price sensitivity" min={2} max={15} step={0.5} value={p.sensitivity} onChange={(v) => set('sensitivity', v)} />
       </Group>
       <Group title="Costs">
         <Slider label="Unit cost" min={20} max={80} step={0.5} value={p.unitCost} format={usd} onChange={(v) => set('unitCost', v)} />
-        <Slider label="Dispute level" min={0} max={4} step={0.1} value={p.disputeLevel} format={(v) => `${v.toFixed(1)}×`} hint={`Scales the rate in every segment${peak > MAX_RATE ? `, up to ${percent(MAX_RATE * 100)}` : ''}`} onChange={(v) => set('disputeLevel', v)} />
+        <Slider label="Dispute level" min={0} max={4} step={0.1} value={p.disputeLevel} format={(v) => `${v.toFixed(1)}×`} onChange={(v) => set('disputeLevel', v)} />
         <Slider label="Handling cost per dispute" min={0} max={80} value={p.disputeFee} format={usd} onChange={(v) => set('disputeFee', v)} />
         <Slider label="Disputes refunded in full" min={0} max={100} value={Math.round(p.refundShare * 100)} format={percent} onChange={(v) => set('refundShare', v / 100)} />
       </Group>
@@ -148,7 +147,7 @@ const Controls = memo(function Controls({ params: p, set }) {
         <Slider label="Minimum price" min={20} max={120} value={p.minPrice} format={usd} onChange={(v) => set('minPrice', v)} />
         <Slider label="Maximum price" min={20} max={120} value={p.maxPrice} format={usd} onChange={(v) => set('maxPrice', v)} />
         <Slider label="Margin floor" min={0} max={50} value={Math.round(p.marginFloor * 100)} format={percent} onChange={(v) => set('marginFloor', v / 100)} />
-        <Slider label="Dispute exposure limit" min={0} max={30} step={0.5} value={p.maxExposure} format={usd} hint="Most expected dispute cost allowed per unit sold" onChange={(v) => set('maxExposure', v)} />
+        <Slider label="Dispute exposure limit" min={0} max={30} step={0.5} value={p.maxExposure} format={usd} onChange={(v) => set('maxExposure', v)} />
       </Group>
     </Panel>
   );
@@ -169,7 +168,7 @@ const Guardrails = memo(function Guardrails({ result }) {
   if (!limits) return null;
   const clash = status === 'infeasible' ? limits.conflict : [];
   return (
-    <Panel title="Guardrails after disputes" note="Each rule turned into the price limit it implies.">
+    <Panel title="Guardrails after disputes">
       <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {[...limits.lower, ...limits.upper].map((g) => (
           <li key={g.key}>
@@ -201,7 +200,7 @@ const Ledger = memo(function Ledger({ params, result }) {
   const a = unitLedger(params, before.price, sample.rate);
   const b = unitLedger(params, after.price, sample.rate);
   return (
-    <Panel title="One unit, line by line" note="Disputes are charged in both columns, so this shows what each price really earns.">
+    <Panel title="One unit, line by line">
       <table className="w-full table-fixed text-sm">
         <thead>
           <tr className="align-bottom text-neutral-400">
@@ -225,7 +224,7 @@ const Ledger = memo(function Ledger({ params, result }) {
           ))}
         </tbody>
       </table>
-      {b.net < 0 && <p className="mt-4"><Status tone="bad">Even the best allowed price loses money on each sale.</Status></p>}
+      {b.net < 0 && <p className="mt-4"><Status tone="bad">Every sale loses money at this price.</Status></p>}
     </Panel>
   );
 });

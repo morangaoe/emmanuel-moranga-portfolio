@@ -21,9 +21,9 @@ const [untagged, older] = GROUPS;
 const PREVIEWS = {
   disputes: (
     <div className="grid gap-8 sm:grid-cols-2">
-      {[['Accuracy', 'accuracy', 'Looks fair'], ['Relief recall', 'recall', 'It is not']].map(([label, key, verdict]) => (
+      {[['Accuracy', 'accuracy'], ['Relief recall', 'recall']].map(([label, key]) => (
         <div key={key}>
-          <p className="mb-4 text-lg">{label}: <span className="text-neutral-400">{verdict}</span></p>
+          <p className="mb-4 text-lg">{label}</p>
           {[untagged, older].map((g) => (
             <div key={g.key} className="mb-3 text-sm">
               <p className="flex justify-between text-neutral-300"><span>{g.label}</span><span className="tabular-nums">{(g[key] * 100).toFixed(1)}%</span></p>
@@ -40,14 +40,14 @@ const PREVIEWS = {
         <path d={curve(false)} fill="none" stroke="var(--s1)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <path d={curve(true)} fill="none" stroke="var(--s2)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
-      <p className="mt-3 text-sm text-neutral-300">Best {band.name.toLowerCase()} price: {money(bestPrice(band, false))} before disputes (blue), {money(bestPrice(band, true))} after (orange).</p>
+      <p className="mt-3 text-sm text-neutral-300">{money(bestPrice(band, false))} → {money(bestPrice(band, true))} after disputes</p>
     </div>
   ),
   support: (
     <div className="flex h-full flex-col justify-end gap-2 text-sm">
-      <p className="self-end rounded-xl bg-[#e8e8ec] px-3 py-2 text-black">{SOPS.duplicate_charge.opener}</p>
+      <p className="self-end rounded-xl bg-white px-3 py-2 text-black">{SOPS.duplicate_charge.opener}</p>
       <p className="self-start rounded-xl border border-dashed border-neutral-500 px-3 py-2 text-neutral-400 line-through">{SOPS.duplicate_charge.badDraft}</p>
-      <p className="text-neutral-300">Blocked. The ledger shows nothing to refund.</p>
+      <p className="text-neutral-300">Blocked</p>
     </div>
   ),
   inventory: (
@@ -59,7 +59,7 @@ const PREVIEWS = {
   judgment: (
     <div>
       <p className="text-5xl font-light tracking-[-0.04em]">{(autoRefund({ claims: 1, holdShare: 0, refund: 48, handling: 6 }).killAt * 100).toFixed(1)}%</p>
-      <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-neutral-300">The share of bank holds at which automatic refunds start losing money, at $6 to handle a claim and $48 to refund one.</p>
+      <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-neutral-300">Bank holds at which auto-refunds lose money</p>
     </div>
   ),
 };
@@ -67,10 +67,8 @@ const PREVIEWS = {
 export default function Prototypes({ brief, onOpen }) {
   return (
     <section id="prototypes" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:px-10">
-      <h2 className="text-3xl font-light tracking-[-0.035em] sm:text-4xl">{brief ? 'Five decisions, about a minute' : 'Prototypes you can break'}</h2>
-      <p className="mt-3 max-w-[58ch] text-lg font-light leading-relaxed text-neutral-300">
-        {brief ? 'The reasoning behind each prototype, without the interface.' : 'One published study and four working models. The study uses real complaint data. The other four use synthetic data.'}
-      </p>
+      <h2 className="text-3xl font-light tracking-[-0.035em] sm:text-4xl">{brief ? 'Decision brief' : 'Prototypes'}</h2>
+      {!brief && <p className="mt-3 text-sm text-neutral-400">The study uses real data. The rest is synthetic.</p>}
       {brief ? (
         <div className="mt-10 space-y-6">
           {LABS.map((l) => (
@@ -83,7 +81,7 @@ export default function Prototypes({ brief, onOpen }) {
       ) : (
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {LABS.map((l) => (
-            <a key={l.id} href={`#/lab/${l.id}`} className="glass group flex flex-col p-6 md:first:col-span-2 transition-[filter] hover:brightness-125">
+            <a key={l.id} href={`#/lab/${l.id}`} className="glass group flex flex-col p-6 md:first:col-span-2">
               <h3 className="text-xl font-medium">{l.title} <span aria-hidden="true" className="inline-block text-neutral-400 transition-transform group-hover:translate-x-1">→</span></h3>
               <div className="well mt-6 flex min-h-[216px] flex-1 flex-col justify-center p-5">{PREVIEWS[l.id]}</div>
             </a>

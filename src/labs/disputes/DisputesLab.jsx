@@ -20,14 +20,14 @@ export default function DisputesLab() {
     <div className="space-y-6">
       <Panel title={PAPER.title} note={`${PAPER.authors}. ${PAPER.venue}.`} action={<a className="key key-solid" href={PAPER.doi} target="_blank" rel="noreferrer">Read the paper</a>}>
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Figure label="Complaints studied" value="1,417,351" note="CFPB, 2020 to 2024" />
-          <Figure label="Macro-F1" value={FULL_TEST.macroF1.toFixed(4)} note="212,543 test complaints" />
-          <Figure label="ROC-AUC" value={FULL_TEST.auc.toFixed(4)} note="0.5 would be guessing" />
-          <Figure label="Brier score" value={FULL_TEST.brier.toFixed(4)} note="Lower is better" />
+          <Figure label="Complaints studied" value="1,417,351" />
+          <Figure label="Macro-F1" value={FULL_TEST.macroF1.toFixed(4)} />
+          <Figure label="ROC-AUC" value={FULL_TEST.auc.toFixed(4)} />
+          <Figure label="Brier score" value={FULL_TEST.brier.toFixed(4)} />
         </div>
       </Panel>
 
-      <Panel title="Would you ship this model?" note="Start with accuracy, then switch to relief recall: of the complaints that did end in relief, the share the model caught.">
+      <Panel title="Would you ship this model?">
         <div className="flex flex-wrap gap-x-10 gap-y-5">
           <div>
             <p className="mb-2 text-sm text-neutral-400">Measure</p>
@@ -45,26 +45,26 @@ export default function DisputesLab() {
             <Bar key={r.key} label={r.label} note={r.n && `${r.n.toLocaleString('en-US')} complaints`} width={r.value} mark={base} value={pct(r.value, 1)}
               side={metric === 'recall' ? `${missedPerThousand(r.value)} missed per 1,000` : null} />
           ))}
-          <p className="text-[13px] text-neutral-400">The dashed line marks complaints with no tag.</p>
+          <p className="text-[13px] text-neutral-400">Dashed line: no tag</p>
         </div>
         <p aria-live="polite" className="mt-5 max-w-[70ch] leading-relaxed text-neutral-200">
-          {metric === 'accuracy' && 'Every group sits between 78% and 82%. On this measure alone, the model looks fair.'}
-          {metric === 'macroF1' && 'A gap starts to show, but it is easy to put down to small groups.'}
-          {metric === 'recall' && company === 'all' && 'The model misses about half of the older Americans who did get relief, against fewer than a quarter of people with no tag. Neither tag was used in training.'}
-          {metric === 'recall' && company !== 'all' && `Looking only at ${company}, the gap is still there: ${pct(base, 1)} with no tag, ${pct(older, 1)} for older Americans. Which company they complained about does not fully explain it.`}
+          {metric === 'accuracy' && 'Looks fair.'}
+          {metric === 'macroF1' && 'A gap appears.'}
+          {metric === 'recall' && company === 'all' && 'Misses half of the older Americans who got relief.'}
+          {metric === 'recall' && company !== 'all' && `The gap remains at ${company}.`}
         </p>
       </Panel>
 
-      <Panel title="What the model actually learned" note="ROC-AUC as each group of features is added to the complaint text. Bars start at 0.5, which is guessing. Development test set.">
+      <Panel title="What the model learned" note="ROC-AUC, starting at 0.5 (guessing)">
         <div className="well space-y-4 p-5">
           {ABLATION.map((a) => <Bar key={a.label} label={a.label} width={(a.auc - 0.5) / 0.5} value={a.auc.toFixed(3)} />)}
         </div>
         <p className="mt-5 max-w-[70ch] leading-relaxed text-neutral-200">
-          Company name alone recovers {pct(companyShare())} of the gain over text. The model mostly predicts how a company closes complaints, not who is right. That makes it a way to order a review queue, not a judge.
+          Company name brings {pct(companyShare())} of the gain.
         </p>
       </Panel>
 
-      <Artifact title="Model card" note="Intended use, results by group, known limits and conditions for use." name="dispute-model-card.md" text={card} />
+      <Artifact title="Model card" name="dispute-model-card.md" text={card} />
     </div>
   );
 }

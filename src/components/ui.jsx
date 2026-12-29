@@ -57,7 +57,7 @@ export function Toggle({ label, hint, checked, onChange }) {
       <span
         aria-hidden="true"
         className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors"
-        style={{ background: checked ? '#e8e8ec' : '#26262a', boxShadow: 'inset 0 1px 3px rgba(0,0,0,.6)' }}
+        style={{ background: checked ? 'var(--track-on)' : 'var(--track-off)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,.3)' }}
       >
         <span
           className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full transition-transform"
@@ -83,7 +83,7 @@ export function Choices({ label, options, value, onChange }) {
   );
 }
 
-const TONES = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', idle: '#77777f' };
+const TONES = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', idle: 'var(--idle)' };
 export function Status({ tone = 'idle', children }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm text-neutral-100">

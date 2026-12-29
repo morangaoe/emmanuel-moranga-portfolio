@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { PROJECTS, CATEGORIES } from './data/projects';
 import ProjectDrawer from './components/ProjectDrawer';
 import Prototypes from './components/Prototypes';
+import ThemeToggle from './components/ThemeToggle';
 import LabPage from './components/LabPage';
 import { CONTACT } from './data/contact';
 import { useHashRoute } from './lib/hooks';
@@ -66,14 +67,14 @@ export default function App() {
         <a href="#" className="text-sm tracking-[-0.02em] text-white">
           Emmanuel Moranga
         </a>
-        <nav className="flex items-center gap-5 text-sm text-neutral-300 md:gap-7">
-          <a href="#prototypes" className="hidden transition-colors hover:text-white sm:block">
+        <nav className="flex items-center gap-2 text-sm text-neutral-300">
+          <a href="#prototypes" className="hidden px-2 transition-colors hover:text-white sm:block md:px-3">
             Prototypes
           </a>
-          <a href="#work" className="hidden transition-colors hover:text-white sm:block">
+          <a href="#work" className="hidden px-2 transition-colors hover:text-white sm:block md:px-3">
             Work
           </a>
-          <a href="#contact" className="hidden transition-colors hover:text-white sm:block">
+          <a href="#contact" className="hidden px-2 transition-colors hover:text-white sm:block md:px-3">
             Contact
           </a>
           <button
@@ -87,8 +88,9 @@ export default function App() {
               }
             }}
           >
-            Decision brief
+            Brief
           </button>
+          <ThemeToggle />
         </nav>
       </header>
 

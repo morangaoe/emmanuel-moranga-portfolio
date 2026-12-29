@@ -26,21 +26,20 @@ export default function RulesView() {
         <Panel
           className="self-start"
           title="Signal weights"
-          note="Move one and the others rescale, so the total stays at 100."
           action={<button type="button" className="key" onClick={() => { setWeights(DEFAULT_WEIGHTS); setSettings(DEFAULT_SETTINGS); }}>Reset</button>}
         >
           <div className="space-y-4">
             {SIGNALS.map((s) => (
-              <Slider key={s.key} label={s.label} hint={s.hint} value={weights[s.key]} format={(v) => `${v}%`} onChange={(v) => setWeights((w) => rebalance(w, s.key, v))} />
+              <Slider key={s.key} label={s.label} value={weights[s.key]} format={(v) => `${v}%`} onChange={(v) => setWeights((w) => rebalance(w, s.key, v))} />
             ))}
           </div>
           <h3 className="mb-4 mt-8 text-lg font-medium">Guardrails</h3>
           <div className="space-y-4">
             <Slider label="Margin floor" value={settings.floorMargin * 100} min={0} max={35} format={(v) => `${Math.round(v)}%`} onChange={(v) => set('floorMargin')(v / 100)} />
             <Slider label="Largest change per cycle" value={settings.cap * 100} min={1} max={20} format={(v) => `±${Math.round(v)}%`} onChange={(v) => set('cap')(v / 100)} />
-            <Slider label="Margin to aim for" hint="The goal behind the target margin signal" value={settings.targetMargin * 100} min={10} max={60} format={(v) => `${Math.round(v)}%`} onChange={(v) => set('targetMargin')(v / 100)} />
-            <Toggle label="Count dispute cost" hint="$25 per dispute, plus a full refund on 60% of them" checked={settings.disputes} onChange={set('disputes')} />
-            <Toggle label="Shadow mode" hint="Run the regression beside the rules without shipping its price" checked={shadow} onChange={setShadow} />
+            <Slider label="Margin to aim for" value={settings.targetMargin * 100} min={10} max={60} format={(v) => `${Math.round(v)}%`} onChange={(v) => set('targetMargin')(v / 100)} />
+            <Toggle label="Count dispute cost" checked={settings.disputes} onChange={set('disputes')} />
+            <Toggle label="Shadow mode" checked={shadow} onChange={setShadow} />
           </div>
         </Panel>
 
@@ -78,7 +77,7 @@ export default function RulesView() {
             </table>
             {rule.needsApproval && (
               <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-                The floor is further away than one cycle allows. The floor wins, and a person approves the jump before it ships.
+                The floor is beyond the change cap. A person must approve.
               </p>
             )}
           </Panel>
@@ -89,7 +88,7 @@ export default function RulesView() {
         <Panel
           className="mt-6"
           title="Shadow comparison"
-          note="Both prices replayed against the simulated shoppers. Promotion needs 5 wins out of 6 and no price waiting for approval."
+          note="Promote at 5 of 6 wins"
           action={<Status tone={run.promote ? 'good' : 'warn'}>{run.promote ? 'Ready to promote' : `Keep in shadow, ${run.wins} of 6 won`}</Status>}
         >
           <div className="overflow-x-auto">
@@ -116,7 +115,7 @@ export default function RulesView() {
         </Panel>
       )}
 
-      <Artifact title="Model card" note="What the regression is for, how well it fits, and where it should not be trusted. Figures use the default settings." name="elasticity-model-card.md" text={modelCard} />
+      <Artifact title="Model card" name="elasticity-model-card.md" text={modelCard} />
     </>
   );
 }

@@ -32,7 +32,7 @@ export default function InventoryLab() {
         </div>
         <div className="w-full max-w-md">
           <Toggle label="Include pending disputes" checked={disputes} onChange={setDisputes}
-            hint={disputes ? `${money(exposure, 0)} of sales could reverse. Those units no longer count as demand.` : 'Disputed sales currently count as real demand.'} />
+            hint={disputes ? `${money(exposure, 0)} could reverse` : undefined} />
         </div>
       </div>
 
@@ -41,9 +41,8 @@ export default function InventoryLab() {
           const rows = scoped.filter((r) => r.actions.includes(key));
           const on = action === key;
           return (
-            <button key={key} type="button" aria-pressed={on} onClick={() => setAction(on ? null : key)} className={`glass flex flex-col justify-start p-5 text-left transition-[filter] hover:brightness-125 ${on ? 'outline outline-2 outline-white' : ''}`}>
+            <button key={key} type="button" aria-pressed={on} onClick={() => setAction(on ? null : key)} className={`glass flex flex-col justify-start p-5 text-left ${on ? 'outline outline-2 outline-white' : ''}`}>
               <span className="flex items-baseline justify-between gap-3"><span className="text-lg font-medium">{a.label}</span><span className="text-3xl font-light">{rows.length}</span></span>
-              <span className="mt-2 block text-sm leading-snug text-neutral-400">{a.detail}</span>
               <span className="mt-auto block pt-3 text-sm text-neutral-200">{money(sum(rows, a.value), 0)} {key === 'reorder' ? 'to close the gap' : key === 'markdown' ? 'tied up' : 'at stake'}</span>
             </button>
           );
@@ -51,10 +50,10 @@ export default function InventoryLab() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_1fr]">
-        <Panel title="Will it last until the next delivery?" note={`Days of stock left after the supplier lead time and a ${SAFETY_DAYS}-day buffer. Below zero, a new order arrives too late.`}>
+        <Panel title="Days to spare" note={`After lead time and a ${SAFETY_DAYS}-day buffer`}>
           <SpareChart rows={scoped} open={open} onOpen={setOpen} />
         </Panel>
-        <Panel title="Stock value by days since last sale" note="Select a bar to filter the table.">
+        <Panel title="Stock value by days since last sale">
           <Aging rows={scoped} bucket={bucket} onBucket={(i) => setBucket(bucket === i ? null : i)} />
         </Panel>
       </div>
@@ -62,7 +61,6 @@ export default function InventoryLab() {
       <Panel
         className="mt-6"
         title="Reconciliation"
-        note="Differences are measured against the warehouse count. Select a product to see every event behind it."
         action={(action || bucket !== null) && <button type="button" className="key" onClick={() => { setAction(null); setBucket(null); }}>Clear filters</button>}
       >
         <div className="overflow-x-auto">
@@ -89,10 +87,10 @@ export default function InventoryLab() {
             </tbody>
           </table>
         </div>
-        {!shown.length && <p className="py-8 text-neutral-400">No products match these filters. Clear them to see everything.</p>}
+        {!shown.length && <p className="py-8 text-neutral-400">No matches</p>}
       </Panel>
 
-      <Artifact title="The SQL behind it" note="Schema, data and the two reconciliation queries. Runs as is in SQLite and gives the same differences as the table above." name="inventory-reconciliation.sql" text={sql} />
+      <Artifact title="The SQL behind it" name="inventory-reconciliation.sql" text={sql} />
     </>
   );
 }
@@ -152,8 +150,8 @@ function SpareChart({ rows, open, onOpen }) {
           {[-40, 40, 80, 120].map((v) => (
             <g key={v}><line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} stroke="var(--grid)" /><text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--axis)">{v < 0 ? `−${-v}` : v}{v === CAP ? '+' : ''}</text></g>
           ))}
-          <line x1={M.l} x2={width - M.r} y1={y(0)} y2={y(0)} stroke="#b9b9c0" strokeWidth="1.5" strokeDasharray="6 4" />
-          <text x={M.l - 8} y={y(0) + 4} textAnchor="end" fontSize="12" fill="#d4d4d9">0</text>
+          <line x1={M.l} x2={width - M.r} y1={y(0)} y2={y(0)} stroke="var(--ref)" strokeWidth="1.5" strokeDasharray="6 4" />
+          <text x={M.l - 8} y={y(0) + 4} textAnchor="end" fontSize="12" fill="var(--label)">0</text>
           {[0, 2, 4, 6, 8, 10].map((v) => <text key={v} x={x(v)} y={H - 24} textAnchor="middle" fontSize="12" fill="var(--axis)">{v}</text>)}
           <text x={width - M.r} y={H - 6} textAnchor="end" fontSize="12" fill="var(--axis)">Units sold per day</text>
           {pts.map((r) => (
@@ -161,7 +159,7 @@ function SpareChart({ rows, open, onOpen }) {
               onPointerEnter={() => setHover(r.key)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(r.key)} onBlur={() => setHover(null)}
               onClick={() => onOpen(r.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(r.key); } }}>
               <circle cx={x(r.velocity)} cy={y(r.spare)} r="15" fill="transparent" />
-              <circle cx={x(r.velocity)} cy={y(r.spare)} r={hover === r.key || open === r.key ? 7 : 5} fill={r.spare < 0 ? 'var(--bad)' : '#8e8e96'} stroke={open === r.key ? '#fff' : 'var(--surface)'} strokeWidth="2" />
+              <circle cx={x(r.velocity)} cy={y(r.spare)} r={hover === r.key || open === r.key ? 7 : 5} fill={r.spare < 0 ? 'var(--bad)' : 'var(--dot)'} stroke={open === r.key ? 'rgb(var(--ink))' : 'var(--surface)'} strokeWidth="2" />
             </g>
           ))}
         </svg>
@@ -174,8 +172,8 @@ function SpareChart({ rows, open, onOpen }) {
         )}
       </div>
       <p className="mt-3 text-sm text-neutral-400">
-        {over > 0 && `${over} with more than ${CAP} days ${over === 1 ? 'sits' : 'sit'} on the top line. `}
-        {idle > 0 && `${idle} with no recent sales ${idle === 1 ? 'is' : 'are'} not plotted.`}
+        {over > 0 && `${over} above ${CAP} days. `}
+        {idle > 0 && `${idle} with no recent sales.`}
       </p>
     </div>
   );
@@ -194,7 +192,7 @@ function Aging({ rows, bucket, onBucket }) {
           <span className="text-right tabular-nums">{money(values[i], 0)}</span>
         </button>
       ))}
-      <p className="px-2 pt-3 text-sm leading-relaxed text-neutral-400">Stock past 60 days ties up {money(values[2] + values[3] + values[4], 0)}. Snapshot of {AS_OF}, valued at unit cost.</p>
+      <p className="px-2 pt-3 text-sm leading-relaxed text-neutral-400">{money(values[2] + values[3] + values[4], 0)} past 60 days, as of {AS_OF}</p>
     </div>
   );
 }

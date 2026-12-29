@@ -1,10 +1,10 @@
 import { seeded, gaussian } from '../../lib/random.js';
 
 export const SIGNALS = [
-  { key: 'margin', label: 'Target margin', hint: 'Pulls toward the price that earns the target margin' },
-  { key: 'competitor', label: 'Competitor index', hint: 'Pulls toward 1% under the competitor' },
-  { key: 'age', label: 'Inventory age', hint: 'Pulls down as stock passes 60 days' },
-  { key: 'risk', label: 'Payment risk', hint: 'Pulls up to recover expected dispute cost' },
+  { key: 'margin', label: 'Target margin' },
+  { key: 'competitor', label: 'Competitor index' },
+  { key: 'age', label: 'Inventory age' },
+  { key: 'risk', label: 'Payment risk' },
 ];
 
 export const DEFAULT_WEIGHTS = { margin: 35, competitor: 30, age: 20, risk: 15 };
