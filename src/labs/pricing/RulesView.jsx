@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Panel, Slider, Toggle, Figure, Status, Artifact, Th, Td, money, pct } from '../../components/ui';
+import { Panel, Slider, Toggle, Figure, Status, Th, Td, money, pct } from '../../components/ui';
+import ModelCard from '../../components/ModelCard';
 import {
   SKUS, SIGNALS, DEFAULT_WEIGHTS, DEFAULT_SETTINGS, rebalance, rulePrice, regressionPrice, shadowRun,
   winRate, unitMargin, weeklyProfit,
@@ -115,7 +116,7 @@ export default function RulesView() {
         </Panel>
       )}
 
-      <Artifact title="Model card" name="elasticity-model-card.md" text={modelCard} />
+      <ModelCard name="elasticity-model-card.md" text={modelCard} />
     </>
   );
 }

@@ -169,6 +169,25 @@ svg text {
     padding-bottom: 0;
     font-weight: 500;
   }
+  /* Wide tables on small phones: the name takes its own line above the numbers */
+  @media (max-width: 419px) {
+    .lead-rows :is(thead, tbody) {
+      display: block;
+    }
+    .lead-rows tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 10px 0;
+    }
+    .lead-rows tr > :is(th, td) {
+      padding: 0 !important;
+      text-align: left;
+    }
+    .lead-rows tr > th:first-child {
+      grid-column: 1 / -1;
+      padding-bottom: 4px !important;
+    }
+  }
   .topbar {
     background: rgb(var(--paper));
     border-bottom: 1px solid var(--hair);

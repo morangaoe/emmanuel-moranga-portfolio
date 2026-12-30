@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Panel, Choices, Figure, Artifact, pct } from '../../components/ui';
+import { Panel, Choices, Figure, pct } from '../../components/ui';
+import ModelCard from '../../components/ModelCard';
 import { PAPER, FULL_TEST, ABLATION, COMPANY_RECALL, companyShare, missedPerThousand, view } from './results';
 import card from '../../artifacts/dispute-model-card.md?raw';
 
@@ -64,7 +65,7 @@ export default function DisputesLab() {
         </p>
       </Panel>
 
-      <Artifact title="Model card" name="dispute-model-card.md" text={card} />
+      <ModelCard name="dispute-model-card.md" text={card} />
     </div>
   );
 }
