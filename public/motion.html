@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fan span { position: absolute; left: calc(50% - 22px); top: 14px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--surface); font-size: 13px; color: var(--surface); transform: translateX(calc((var(--i) - 2) * var(--gap))); transition: transform var(--ms) var(--spring); transition-delay: calc(var(--i) * 35ms); }
 
 /* 06 toasts */
-.toasts { position: absolute; right: 0; bottom: 8px; width: min(256px, 100%); height: 100%; list-style: none; padding: 0; }
+.toasts { position: absolute; right: 0; bottom: 8px; width: min(256px, 100%); height: 100%; }
 .toast { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; font-size: 14px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); transform-origin: 50% 0; transform: translateY(calc(var(--d) * -14px)) scale(calc(1 - var(--d) * .06)); opacity: calc(1 - var(--d) * .22); transition: transform var(--ms) var(--spring), opacity .3s; }
 .toast.in { transform: translateY(120%); opacity: 0; }
 .toast.out { opacity: 0; }
@@ -104,7 +104,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 09 carousel */
 .deck { position: absolute; inset: 0; perspective: 800px; overflow: hidden; overflow: clip; overflow-clip-margin: 8px; }
-.slide { position: absolute; left: calc(50% - min(92px, 31cqw)); top: 26px; width: min(184px, 62cqw); height: 180px; padding: 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .62s cubic-bezier(.22, 1, .36, 1); transform: translate3d(calc(var(--o) * 62%), 0, calc(var(--a) * -150px)) rotateY(calc(var(--o) * -24deg)); opacity: calc(1 - var(--a) * .5); z-index: calc(5 - var(--a)); }
+.slide { position: absolute; left: calc(50% - min(92px, 31cqw)); top: 26px; width: min(184px, 62cqw); height: 180px; padding: 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .62s cubic-bezier(.22, 1, .36, 1); transform: translate3d(calc(var(--o) * 62%), 0, calc(var(--a) * -150px)) rotateY(calc(var(--o) * -24deg)); opacity: calc(1 - var(--a) * var(--a) * .4); z-index: calc(5 - var(--a)); }
+.slide .mono { color: inherit; }
 .slide b { font-size: 32px; font-weight: 300; letter-spacing: -.04em; }
 
 /* 10 delete */
@@ -160,7 +161,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
       <section class="panel" aria-labelledby="t6">
         <p class="mono">06 / Toasts</p><h2 id="t6">Toast stack</h2><p>New ones spring in, older ones shrink 6% and step back</p>
-        <div class="stage"><ul class="toasts" id="toasts" role="log" aria-label="Notifications"></ul></div>
+        <div class="stage"><div class="toasts" id="toasts" role="log" aria-label="Notifications"></div></div>
         <div class="keys"><button class="key main" id="toastGo">Add toast</button><button class="key" id="toastRe">Replay</button></div>
       </section>
 
@@ -425,7 +426,7 @@ function springTo(state, target, draw, { stiffness = 220, damping = 17 } = {}) {
 {
   const fan = $('fan');
   let pinned = false;
-  fan.innerHTML = ['AO', 'JK', 'MW', 'RS', 'TN'].map((n, i) => `<span style="--i:${i};z-index:${5 - i};background:var(--${['slate', 'terra', 'ink', 'good', 'soft'][i]})">${n}</span>`).join('');
+  fan.innerHTML = ['AO', 'JK', 'MW', 'RS', 'TN'].map((n, i) => `<span aria-hidden="true" style="--i:${i};z-index:${5 - i};background:var(--${['slate', 'terra', 'ink', 'good', 'soft'][i]})">${n}</span>`).join('');
   const show = (open) => {
     fan.classList.toggle('open', open);
     fan.setAttribute('aria-expanded', open);
@@ -452,7 +453,7 @@ function springTo(state, target, draw, { stiffness = 220, damping = 17 } = {}) {
     setTimeout(() => t.remove(), reduce.matches ? 0 : 320);
   });
   function add() {
-    const t = document.createElement('li');
+    const t = document.createElement('div');
     t.className = 'toast in';
     t.style.setProperty('--d', 0);
     t.innerHTML = `<span>${messages[n % messages.length]}</span><span>Now</span>`;
