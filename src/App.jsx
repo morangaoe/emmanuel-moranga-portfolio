@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import POSTS from 'virtual:posts';
 import { PROJECTS, CATEGORIES } from './data/projects';
 import ProjectDrawer from './components/ProjectDrawer';
 import Prototypes from './components/Prototypes';
@@ -72,6 +73,9 @@ export default function App() {
           </a>
           <a href="#work" className="hidden px-2 transition-colors hover:text-white sm:block md:px-3">
             Work
+          </a>
+          <a href="/blog/" className="px-2 transition-colors hover:text-white md:px-3">
+            Blog
           </a>
           <a href="#contact" className="hidden px-2 transition-colors hover:text-white sm:block md:px-3">
             Contact
@@ -171,6 +175,23 @@ export default function App() {
           ))}
         </div>
       </main>
+
+      {POSTS.length > 0 && (
+        <section id="blog" className="mx-auto max-w-6xl px-5 pb-28 md:px-10">
+          <div className="flex items-end justify-between border-b border-white/10 pb-6 text-xs uppercase tracking-[0.2em] text-neutral-400">
+            <h2>Blog</h2>
+            <a href="/blog/" className="tracking-[0.15em] transition-colors hover:text-white">All articles</a>
+          </div>
+          <div className="divide-y divide-white/10 border-b border-white/10">
+            {POSTS.slice(0, 3).map((p) => (
+              <a key={p.slug} href={`/blog/${p.slug}/`} className="group flex flex-col justify-between gap-3 py-8 transition-colors hover:bg-white/[0.04] sm:flex-row sm:items-center sm:px-2">
+                <h3 className="text-xl font-normal tracking-[-0.02em] transition-transform duration-200 group-hover:translate-x-1 md:text-2xl">{p.title}</h3>
+                <span className="text-xs uppercase tracking-[0.16em] text-neutral-400">{p.topic}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
         </>
       )}
 

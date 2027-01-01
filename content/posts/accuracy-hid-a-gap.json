@@ -1,0 +1,231 @@
+{
+  "title": "80% accuracy hid a gap",
+  "summary": "Our credit dispute model scored well overall and missed half the older Americans who should have been found.",
+  "topic": "Data",
+  "date": "2027-01-02",
+  "slug": "accuracy-hid-a-gap",
+  "short": [
+    "Overall accuracy can hide a group the model fails.",
+    "Removing the group label did not remove the gap.",
+    "Measure recall for each group before you launch."
+  ],
+  "cover": null,
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "When a person disputes an error on their credit report, the case can end two ways: the company fixes something, or it explains why it will not. Our study tried to predict which, at the moment the complaint arrives."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The model got 80.3% of 212,543 test cases right. On its own, that number looks ready to use."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Who the model misses"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Accuracy counts every case equally, so the largest group decides the score. I care more about a narrower question: of the people who did get relief, how many did the model find?"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "attrs": {
+          "value": "77.6% vs 50.2%",
+          "label": "Relief cases found for people with no tag, and for older Americans"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "For older Americans it found about half. Their accuracy was still 77.7%, which is why the overall score gives no warning."
+          }
+        ]
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "src": "/blog/media/relief-recall-by-group-1000x428.webp",
+          "alt": "Bar chart of relief recall. No tag 77.6%, servicemember 63.2%, older American with servicemember 59.6%, older American 50.2%.",
+          "caption": "Share of relief cases the model found, by the tag on the complaint. Full test set.",
+          "size": "normal"
+        }
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Hiding the label did not help"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The model never saw these tags. We kept them out of training, and the gap appeared anyway. It also held inside each of the three large credit bureaus, so it is not only a matter of who complains about which company."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "We could not identify the cause. I would rather say that than guess."
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Leaving a group out of the data does not make the result fair to that group."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "What I would do with it"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use it to order the review queue, never to decide who is right."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Send tagged complaints to a person for an extra look."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Track recall for each group every week, next to accuracy."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Outcomes in this data are reported by the companies themselves. Some of the gap could come from how cases are recorded."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The full results are in the prototype below, and in "
+          },
+          {
+            "type": "text",
+            "text": "the published paper",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://doi.org/10.59256/indjcst.20260503075"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " with Cynthia Ikamari and Andrew Omala."
+          }
+        ]
+      },
+      {
+        "type": "prototype",
+        "attrs": {
+          "id": "disputes"
+        }
+      }
+    ]
+  },
+  "updated": "2027-01-02T08:00:00.000Z"
+}

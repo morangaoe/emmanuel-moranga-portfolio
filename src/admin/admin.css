@@ -1,0 +1,90 @@
+.tool {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: rgb(var(--n300));
+}
+.tool:hover {
+  color: rgb(var(--ink));
+  background: rgb(var(--ink) / 0.06);
+}
+.tool[aria-pressed='true'] {
+  color: rgb(var(--paper));
+  background: rgb(var(--ink));
+}
+.tool:disabled {
+  opacity: 0.4;
+}
+.toolbar {
+  position: sticky;
+  top: 64px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 32px;
+  padding: 6px 0;
+  border-block: 1px solid var(--hair);
+  background: rgb(var(--paper));
+}
+/* On phones the tools stay on one line that scrolls sideways */
+@media (max-width: 639px) {
+  .toolbar:not(:has(form)) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .toolbar > * {
+    flex-shrink: 0;
+  }
+}
+.bare {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.bare::placeholder {
+  color: rgb(var(--n400));
+}
+.bare:focus {
+  outline: 0;
+  border-color: rgb(var(--ink));
+}
+aside .bare {
+  border-color: var(--hair);
+}
+.tiptap {
+  min-height: 50vh;
+}
+.tiptap:focus-visible {
+  outline: 0;
+}
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: rgb(var(--n400));
+}
+.block-edit {
+  margin-block: 32px;
+  padding-left: 16px;
+  border-left: 2px solid var(--hair);
+  line-height: 1.5;
+}
+.block-edit[data-selected='true'] {
+  border-color: rgb(var(--ink));
+}
+.prose .block-edit img {
+  cursor: grab;
+}
+.tiptap a {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--n600));
+  text-underline-offset: 4px;
+}

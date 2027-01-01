@@ -25,6 +25,11 @@ In Tailwind classes, `white` means text colour and `black` means page colour, so
 ## Transitions page
 `public/motion.html` is one self-contained file with ten interface transitions. It is served at `/motion.html`.
 
+## Blog
+Write and publish at `/admin`. Sign in with a fine-grained GitHub token limited to this repository, with Contents set to read and write. The token stays in the browser.
+
+Each article is one file in `content/posts`, and its images are in `public/blog/media`. Publishing makes one commit, and Cloudflare rebuilds the site. Drafts stay in the browser because this repository is public. The build writes one static page per article to `/blog/<name>/` and the sitemap.
+
 ## Features
 - Single centered Earth-at-night hero image, framed in light mode and faded into black in dark mode.
 - Hairline-divided portfolio explorer with `All`, `Pricing`, `Data`, and `Support` filters.

@@ -13,6 +13,10 @@ The credit dispute study reports published results. The other prototypes use syn
 - [Rejected ideas and labeling](https://emmanuel-moranga-portfolio.pages.dev/#/lab/judgment): break-even rules and a labeling rubric
 - [Interface transitions](https://emmanuel-moranga-portfolio.pages.dev/motion): ten interactions in plain HTML, CSS and JavaScript
 
+## Blog
+
+- [Articles](https://emmanuel-moranga-portfolio.pages.dev/blog/): customer support, data and pricing
+
 ## Source
 
 - [GitHub repository](https://github.com/morangaoe/emmanuel-moranga-portfolio)
